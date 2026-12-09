@@ -108,7 +108,19 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .turn,.tray .btn,.pl{touch-action:manipulation}
 </style>
 <main class="wrap" data-tab-of="play">
- <div class="stage">
+ <section class="panel startCard" id="startCard" hidden>
+  <h2>Ready to play?</h2>
+  <div class="chipsP" id="startPlayers"></div>
+  <p class="startInfo" id="startInfo"></p>
+  <div id="startCtl">
+   <div class="opt"><button class="btn" id="editPlayers">Change players or rules</button></div>
+   <div class="opt" style="margin-top:10px"><label for="firstSel"><b>Who goes first?</b></label><select id="firstSel"></select></div>
+   <label class="opt" style="margin-top:6px"><input type="checkbox" id="guideSel" checked> Guide the starting placement (1, 2, 3… then …3, 2, 1)</label>
+   <button class="btn y big" id="startBtn">Start game</button>
+  </div>
+  <p class="mute" id="startWait" hidden>Waiting for the admin to start the game…</p>
+ </section>
+ <div class="stage" id="stage">
   <section class="panel turn" id="turnBox" aria-live="polite">
    <div class="who" id="who">Player 1</div>
    <div class="ring">
@@ -188,6 +200,15 @@ label.opt{flex-wrap:nowrap}
 .cr .cc{display:flex;gap:4px;flex-wrap:wrap}
 .rc{padding:2px 10px;border-radius:99px;border:2px solid var(--ink);font-size:14px;font-weight:800;white-space:nowrap}
 .full{grid-column:1/-1}
+h3.sec{margin:18px 0 6px;padding-top:12px;border-top:3px dashed var(--mute)}
+.startCard{max-width:640px;margin:10px auto 0;text-align:center}
+.startCard .opt{justify-content:center}
+.chipsP{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 14px}
+.chipsP span{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:99px;padding:4px 12px 4px 4px;font-family:Fredoka,sans-serif;font-size:17px;background:var(--paper)}
+.chipsP i{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink)}
+.startInfo{font-size:14px;color:var(--mute);margin:0 0 12px}
+#startBtn{width:min(100%,360px);margin-top:12px}
+div.pl{cursor:default}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:var(--paper);border-top:4px solid var(--ink);padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right))}
 .tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;border-radius:14px;background:transparent;color:var(--text);font-family:Fredoka,sans-serif;font-size:13px;cursor:pointer;padding:2px}
@@ -321,26 +342,27 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <p class="mute" style="font-size:14px;margin:10px 0 0">Trade with the bank 4 for 1, or 3:1 / 2:1 at a port. Players can trade anything they agree on, but only with the player whose turn it is.</p>
  </div>
  <div class="panel full setup" data-tab-of="setup">
-  <h2>Game setup</h2>
-  <p class="hostnote" id="hostNote" hidden>Only the admin can change the game setup. Sound and screen options below are just for this phone.</p>
-  <div class="opt"><label for="nP"><b>Players</b></label><select id="nP"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
-   <label for="tSec"><b>Turn time</b></label><select id="tSec"><option value="0">No limit</option><option value="45">45 sec</option><option value="60">1 min</option><option value="90">1 min 30</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></div>
+  <h2>Setup</h2>
+  <p class="hostnote" id="hostNote" hidden>Only the admin can change players and rules. The "This phone" options are just for you.</p>
+  <h3 class="sec">Players</h3>
+  <div class="opt"><label for="nP"><b>How many</b></label><select id="nP"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
   <div id="prows" class="setup"></div>
+  <h3 class="sec">Game rules</h3>
+  <div class="opt"><label for="scen"><b>Game</b></label><select id="scen"></select></div>
+  <div class="opt"><label for="tgt"><b>Points to win</b></label><select id="tgt"><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select>
+   <label for="tSec"><b>Turn time</b></label><select id="tSec"><option value="0">No limit</option><option value="45">45 sec</option><option value="60">1 min</option><option value="90">1 min 30</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></div>
   <div class="opt"><label for="mode"><b>Dice</b></label><select id="mode"><option value="random">Normal random dice</option><option value="balanced">Balanced dice (36-card deck, fairer)</option></select></div>
   <label class="opt"><input type="checkbox" id="evt"> Cities &amp; Knights event die + barbarian ship</label>
   <label class="opt"><input type="checkbox" id="sbp"> Special build phase (5–6 player rule)</label>
-  <label class="opt"><input type="checkbox" id="snd"> Sounds (ticks in the last 10 seconds)</label>
-  <label class="opt"><input type="checkbox" id="auto"> Start the timer again after each roll</label>
-  <label class="opt"><input type="checkbox" id="awake"> Keep the screen on during the game</label>
+  <h3 class="sec">This phone</h3>
+  <label class="opt"><input type="checkbox" id="snd"> Sounds</label>
   <label class="opt"><input type="checkbox" id="vib"> Vibrate on a 7 and when time is up (Android)</label>
+  <label class="opt"><input type="checkbox" id="awake"> Keep the screen on during the game</label>
+  <label class="opt"><input type="checkbox" id="ann"> Big "Your turn" screen when the turn changes</label>
   <div class="opt" id="installBox" hidden><button class="btn y" id="install">Install as app</button></div>
-  <div class="opt"><label for="scen"><b>Game / scenario</b></label><select id="scen"></select></div>
-  <div class="opt"><label for="tgt"><b>Points to win</b></label><select id="tgt"><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
-  <label class="opt"><input type="checkbox" id="ann"> Show a big "Your turn" screen when the turn changes</label>
-  <div class="opt"><button class="btn y" id="setupBtn">Start setup placement</button><span class="mute" style="font-size:14px">Guides the starting order: 1, 2, 3… then back …3, 2, 1.</span></div>
-  <div class="opt"><button class="btn" id="aboutBtn">About &amp; welcome screen</button></div>
+  <h3 class="sec">More</h3>
+  <div class="opt"><button class="btn p" id="newGame">New game</button><button class="btn" id="aboutBtn">About Settle &amp; Roll</button></div>
   <p class="disc" style="margin:0">Settle &amp; Roll is an unofficial fan-made tool, not affiliated with or endorsed by CATAN GmbH. CATAN® is a trademark of CATAN GmbH.</p>
-  <div class="opt"><button class="btn p" id="newGame">New game</button><button class="btn" id="shuffle">Random first player</button></div>
  </div>
 </section>
 
@@ -440,7 +462,7 @@ const COLORS=['#e63946','#3a86ff','#f5f5f5','#ff8c1a','#2a9d8f','#8d5a2b','#9b5d
 const DEF=['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6'];
 let S=load('ccd-set',{n:4,secs:90,names:DEF.slice(),colors:COLORS.slice(0,6),mode:'random',evt:false,sbp:false,snd:true,auto:false});if(S.awake==null)S.awake=true;if(!S.target)S.target=10;if(S.scen==null)S.scen='base';if(S.ann==null)S.ann=true;if(S.vib==null)S.vib=true;
 let G=load('ccd-game',null);
-const fresh=()=>({cur:0,left:S.secs*1000,game:0,tot:[0,0,0,0,0,0],rolls:[0,0,0,0,0,0],hist:[],barb:0,round:1,rolled:false,sbp:false,deck:[],set:[2,2,2,2,2,2],city:[0,0,0,0,0,0],vpc:[0,0,0,0,0,0],bonus:[0,0,0,0,0,0],road:-1,army:-1,phase:'roll',sevens:[0,0,0,0,0,0],board:null,pieces:{v:{},e:{}},robber:-1,turns:[1,0,0,0,0,0],saved:false,start:Date.now(),setup:null,first:0,won:false});
+const fresh=()=>({ver:(G&&G.ver)||0,started:false,cur:0,left:S.secs*1000,game:0,tot:[0,0,0,0,0,0],rolls:[0,0,0,0,0,0],hist:[],barb:0,round:1,rolled:false,sbp:false,deck:[],set:[2,2,2,2,2,2],city:[0,0,0,0,0,0],vpc:[0,0,0,0,0,0],bonus:[0,0,0,0,0,0],road:-1,army:-1,phase:'roll',sevens:[0,0,0,0,0,0],board:null,pieces:{v:{},e:{}},robber:-1,turns:[1,0,0,0,0,0],saved:false,start:Date.now(),setup:null,first:0,won:false});
 if(!G)G=fresh();else G={...fresh(),...G};
 let paused=load('ccd-paused',false),last=Date.now();
 
@@ -474,7 +496,9 @@ let rolling=false,lastSec=null;
 function roll(){
  if(rolling)return;
  if(!can('turn')){deny('turn');return}
- if(G.setup!=null){announce('Setup first','Place a settlement and a road, then tap Next turn',S.colors[G.cur],true);return}rolling=true;
+ if(!G.started)return toast('Tap Start game first');
+ if(G.setup!=null){announce('Setup first','Place a settlement and a road, then tap Next turn',S.colors[G.cur],true);return}
+ if(G.rolled)return toast('Already rolled this turn. Tap Next turn.');rolling=true;
  const [a,b]=rollPair(),e=EV[Math.floor(Math.random()*6)];
  $('tray').classList.remove('roll');void $('tray').offsetWidth;$('tray').classList.add('roll');
  let k=0;const spin=setInterval(()=>{drawDice(1+k%6,1+(k*5)%6,EV[k%6]);beep(300+k*40,.04,'triangle');k++},70);
@@ -506,8 +530,11 @@ const sea=()=>S.scen!=='base';
 const setupPlayer=k=>k<S.n?(G.first+k)%S.n:(G.first+2*S.n-1-k)%S.n;
 const setupText=()=>G.setup<S.n?'Place your 1st settlement + road':'Place your 2nd settlement + road, then take 1 card from each tile next to it';
 function newTurnUI(){G.msg='';G.turnUp=0;lastSec=null;G.left=S.secs*1000;G.rolled=false;G.phase='roll';$('banner').classList.remove('show');$('turnBox').classList.remove('shake');$('seven').hidden=true}
+let skipT=0;
 function next(){
  if(!can('turn')){deny('turn');return}
+ if(!G.started)return toast('Tap Start game first');
+ if(G.setup==null&&!G.sbp&&!G.rolled&&Date.now()-skipT>3000){skipT=Date.now();return toast('You have not rolled yet. Tap Next turn again to skip.')}
  if(G.setup!=null){
   G.setup++;newTurnUI();
   if(G.setup>=2*S.n){G.setup=null;G.cur=G.first;G.round=1;render();announce('Game on!',S.names[G.cur]+' rolls first',S.colors[G.cur],true);return}
@@ -603,7 +630,7 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidd
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)$('modal').hidden=true});
 $('saveGame').onclick=saveGame;
 $('awShare').onclick=()=>{$('modal').hidden=true;showPicture()};
-$('saveNew').onclick=()=>{if(!can('host')){deny('host');return}saveGame();G=fresh();paused=false;$('dice').innerHTML='';$('banner').classList.remove('show');$('modal').hidden=true;render()};
+$('saveNew').onclick=()=>{if(!can('host')){deny('host');return}saveGame();G=fresh();paused=false;showTab('play');$('dice').innerHTML='';$('banner').classList.remove('show');$('modal').hidden=true;render()};
 $('past').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b)return;const hs=loadH();hs.splice(+b.dataset.del,1);save('ccd-history',hs);renderHistory()});
 let confirmClr=0;
 $('clearHist').onclick=()=>{const b=$('clearHist');if(Date.now()-confirmClr>3000){confirmClr=Date.now();b.textContent='Tap again to clear';setTimeout(()=>b.textContent='Clear history',3000);return}b.textContent='Clear history';save('ccd-history',[]);renderHistory()};
@@ -630,7 +657,7 @@ function renderClock(){
  document.querySelectorAll('.pl').forEach((el,i)=>{el.classList.toggle('on',i===G.cur);const sm=el.querySelector('small');if(sm)sm.textContent=`${pts(i)} pts · ${mmss(G.tot[i])} · ${G.rolls[i]} roll${G.rolls[i]===1?'':'s'}`});
 }
 function render(){
- $('plist').innerHTML=S.names.slice(0,S.n).map((n,i)=>`<button class="pl" data-i="${i}"><span class="dot" style="background:${S.colors[i]}"></span><span><b>${esc(n)}</b></span><small></small></button>`).join('');
+ $('plist').innerHTML=S.names.slice(0,S.n).map((n,i)=>`<div class="pl"><span class="dot" style="background:${S.colors[i]}"></span><span><b>${esc(n)}</b></span><small></small></div>`).join('');
  const h=G.hist;
  if(!$('dice').children.length){h.length&&h[0].a?drawDice(h[0].a,h[0].b,h[0].e):drawDice()}
  $('sum').textContent=h.length?h[0].s:'?';$('sum').classList.toggle('hot',h.length&&h[0].s===7);
@@ -642,10 +669,20 @@ function render(){
  $('rollCount').textContent=N?`${N} roll${N===1?'':'s'} so far.`:'';
  $('barbBox').hidden=!S.evt;
  if(S.evt){$('track').innerHTML=[...Array(8)].map((_,i)=>`<span class="${i<G.barb?'on':''}"></span>`).join('');$('barbTxt').textContent=`${7-G.barb} ship roll${7-G.barb===1?'':'s'} until attack`}
- renderScore();drawBoard();renderEdit();renderClock();save('ccd-game',G);sync();
+ renderStart();renderScore();drawBoard();renderEdit();renderClock();save('ccd-game',G);sync();
 }
+function renderStart(){const st=!!G.started;$('startCard').hidden=st;$('stage').hidden=!st;if(st)return;
+ $('startPlayers').innerHTML=S.names.slice(0,S.n).map((n,i)=>`<span><i style="background:${S.colors[i]}"></i>${esc(n)}</span>`).join('');
+ $('startInfo').textContent=`${(SCEN[S.scen]||SCEN.base).n} · ${S.target} points to win · ${S.secs?'turn time '+mmss(S.secs*1000):'no turn timer'}`;
+ const fs=$('firstSel'),cur=fs.value;fs.innerHTML='<option value="r">Random</option>'+S.names.slice(0,S.n).map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');fs.value=cur&&(cur==='r'||+cur<S.n)?cur:'r';
+ const host=can('host');$('startCtl').hidden=!host;$('startWait').hidden=host}
+function startGame(){if(!can('host'))return deny('host');const v=$('firstSel').value;const first=v==='r'?Math.floor(Math.random()*S.n):+v;
+ const keep={board:G.board,pieces:G.pieces||{v:{},e:{}},robber:G.robber};G=fresh();Object.assign(G,keep,{started:true,first,cur:first});G.turns=[0,0,0,0,0,0];G.turns[first]=1;paused=false;
+ if($('guideSel').checked){G.setup=0;G.cur=setupPlayer(0)}
+ newTurnUI();$('dice').innerHTML='';render();
+ if(G.setup!=null)announce(S.names[G.cur],setupText(),S.colors[G.cur],true);else announce(S.names[G.cur],'goes first — roll the dice!',S.colors[G.cur],true)}
 function renderSetup(){
- $('nP').value=S.n;$('tSec').value=S.secs;$('mode').value=S.mode;$('evt').checked=S.evt;$('sbp').checked=S.sbp;$('snd').checked=S.snd;$('auto').checked=S.auto;$('awake').checked=S.awake;$('tgt').value=S.target;$('scen').value=S.scen;$('ann').checked=S.ann;$('vib').checked=S.vib;
+ $('nP').value=S.n;$('tSec').value=S.secs;$('mode').value=S.mode;$('evt').checked=S.evt;$('sbp').checked=S.sbp;$('snd').checked=S.snd;$('awake').checked=S.awake;$('tgt').value=S.target;$('scen').value=S.scen;$('ann').checked=S.ann;$('vib').checked=S.vib;
  $('prows').innerHTML=S.names.slice(0,S.n).map((n,i)=>`<div class="prow"><b>${i+1}</b><input type="text" maxlength="16" value="${esc(n)}" data-i="${i}" aria-label="Name of player ${i+1}"><div class="sw">${COLORS.map(c=>`<button data-i="${i}" data-c="${c}" class="${S.colors[i]===c?'on':''}" style="background:${c}" aria-label="Colour ${c} for player ${i+1}"></button>`).join('')}</div></div>`).join('');
  const lockS=!can('host');document.querySelectorAll('.setup input,.setup select,.setup button').forEach(el=>{if(!['snd','awake','vib','ann','install'].includes(el.id))el.disabled=lockS});$('hostNote').hidden=!lockS;
 }
@@ -654,7 +691,7 @@ const saveS=()=>{save('ccd-set',S);sync()};
 /* ---------- events ---------- */
 $('roll').onclick=roll;$('next').onclick=next;$('prev').onclick=prev;
 $('pause').onclick=()=>{if(!can('turn')){deny('turn');return}paused=!paused;save('ccd-paused',paused);renderClock();sync()};
-$('plist').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b)return;if(!can('host')){deny('host');return}G.cur=+b.dataset.i;G.left=S.secs*1000;G.sbp=false;render()});
+
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;
  if(e.code==='Space'){e.preventDefault();roll()}else if(e.key==='Enter'&&!e.target.matches('button')){e.preventDefault();next()}else if(e.key==='p'||e.key==='P')$('pause').click()});
 $('nP').onchange=e=>{S.n=+e.target.value;if(G.cur>=S.n)G.cur=0;saveS();renderSetup();render()};
@@ -663,7 +700,7 @@ $('mode').onchange=e=>{S.mode=e.target.value;G.deck=[];saveS()};
 $('evt').onchange=e=>{S.evt=e.target.checked;saveS();$('dice').innerHTML='';render()};
 $('sbp').onchange=e=>{S.sbp=e.target.checked;saveS()};
 $('snd').onchange=e=>{S.snd=e.target.checked;saveS()};
-$('auto').onchange=e=>{S.auto=e.target.checked;saveS()};
+
 $('awake').onchange=e=>{S.awake=e.target.checked;saveS();if(S.awake)wake();else if(lock){lock.release();lock=null}};
 $('vib').onchange=e=>{S.vib=e.target.checked;saveS();buzz(80)};
 $('tgt').onchange=e=>{S.target=+e.target.value;saveS();render()};
@@ -671,7 +708,7 @@ $('scen').innerHTML=Object.entries(SCEN).map(([k,v])=>`<option value="${k}">${v.
 $('scen').onchange=e=>{S.scen=e.target.value;S.target=SCEN[S.scen].vp;$('tgt').value=S.target;saveS();render()};
 $('ann').onchange=e=>{S.ann=e.target.checked;saveS()};
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button[data-ph]');if(!b)return;if(!can('turn')){deny('turn');return}G.phase=b.dataset.ph;renderClock();sync()});
-$('setupBtn').onclick=()=>{showTab('play');G.first=G.cur;G.setup=0;G.cur=setupPlayer(0);newTurnUI();render();announce(S.names[G.cur],setupText(),S.colors[G.cur],true);};
+
 $('undo').onclick=()=>{if(!can('turn')){deny('turn');return}const r=G.hist.shift();if(!r)return;G.rolls[r.p]=Math.max(0,G.rolls[r.p]-1);if(r.s===7)G.sevens[r.p]=Math.max(0,G.sevens[r.p]-1);if(r.e==='ship')G.barb=Math.max(0,G.barb-1);
  $('banner').classList.remove('show');$('seven').hidden=true;$('dice').innerHTML='';if(r.p===G.cur){G.phase='roll';G.rolled=false}render()};
 let deferred=null;
@@ -682,8 +719,8 @@ $('prows').addEventListener('input',e=>{if(e.target.dataset.i!=null&&e.target.ty
 $('prows').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;S.colors[+b.dataset.i]=b.dataset.c;saveS();renderSetup();render()});
 let confirmNew=0;
 $('newGame').onclick=()=>{const b=$('newGame');if(Date.now()-confirmNew>3000){confirmNew=Date.now();b.textContent='Tap again to reset';setTimeout(()=>b.textContent='New game',3000);return}
- b.textContent='New game';G=fresh();paused=false;$('dice').innerHTML='';$('banner').classList.remove('show');render()};
-$('shuffle').onclick=()=>{G.cur=Math.floor(Math.random()*S.n);G.left=S.secs*1000;beep(880,.15,'triangle');render()};
+ b.textContent='New game';const keep={board:G.board};G=fresh();Object.assign(G,keep);paused=false;$('dice').innerHTML='';$('banner').classList.remove('show');render();showTab('play')};
+
 
 /* ---------- board generator ---------- */
 const TILE={wood:['Wood','#2d6a4f'],brick:['Brick','#c0582c'],sheep:['Sheep','#8ccf5c'],wheat:['Wheat','#f2c14e'],ore:['Ore','#8d99ae'],desert:['Desert','#e9d8a6'],gold:['Gold','#e0b000'],sea:['Sea','#2a7fbf']};
@@ -1161,7 +1198,7 @@ function startOnline(){
 
 /* ---------- tick ---------- */
 const tick=setInterval(()=>{const now=Date.now(),dt=Math.min(1000,now-last);last=now;
- if(paused||document.hidden)return;
+ if(paused||document.hidden||!G.started||G.won||G.saved)return;
  G.game+=dt;G.tot[G.cur]+=dt;
  if(S.secs){const before=G.left;G.left-=dt;
   const s=Math.ceil(G.left/1000);if(G.left>0&&s<=10&&s!==lastSec){lastSec=s;beep(s<=3?990:740,.05)}
@@ -1174,6 +1211,8 @@ function showTab(t){if(!['play','scores','board','phones','history','setup'].inc
  document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});save('ccd-tab',t);window.scrollTo(0,0);if(t==='board')drawBoard()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
 showTab(load('ccd-tab','play'));
+$('startBtn').onclick=startGame;
+$('editPlayers').onclick=()=>showTab('setup');
 $('welcome').addEventListener('click',async e=>{const b=e.target.closest('button[data-go]');if(!b)return;save('ccd-welcomed',true);$('welcome').hidden=true;const g=b.dataset.go;
  if(g==='play')showTab('play');
  else{showTab('phones');await renderOnline();if(g==='create'){const c=document.querySelector('[data-a=create]');if(c)c.click();else toast('First connect Supabase (see the guide)')}else{const j=$('jCode');if(j)j.focus();else toast('First connect Supabase (see the guide)')}}});
