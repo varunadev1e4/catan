@@ -6,12 +6,13 @@
 <meta name="theme-color" content="#8fd8ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Catan Clock">
+<meta name="apple-mobile-web-app-title" content="Settle &amp; Roll">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Catan Clock and Dice</title>
-<meta name="claude:search" content="A turn timer and dice roller for Catan game night, for 2 to 6 players. Set player names, colours and turn time, then roll two cartoon dice, see whose turn it is with a countdown ring, track roll history and fair-dice stats. Optional balanced dice deck, Cities and Knights event die with barbarian track, and special build phase for 5-6 players.">
+<title>Settle &amp; Roll</title>
+<meta name="description" content="Free dice roller, turn timer, scoreboard and board generator for Catan® game nights. Play on one phone or on everyone's phone. Unofficial fan-made tool.">
+<meta name="claude:search" content="Settle &amp; Roll: a playful game-night helper for the Catan board game, for 2 to 6 players. Roll cartoon dice, run a turn timer, keep scores and awards, generate fair boards and share a final picture. Players can join one shared online room from their own phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +53,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
  <header class="hdr">
   <div class="logo">
    <svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="46" rx="26" ry="5" fill="#000" opacity=".15"/><path d="M14 22c-6 0-8 8-3 10-2 6 5 9 9 6 3 4 11 4 13 0 5 3 12-1 10-6 5-3 2-11-4-10-1-6-10-7-12-2-4-4-12-2-13 2z" fill="#fff" stroke="#26243a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="49" cy="24" rx="7" ry="6" fill="#26243a"/><circle cx="51" cy="23" r="1.4" fill="#fff"/><path d="M20 38v8M28 39v8M36 39v8M42 38v8" stroke="#26243a" stroke-width="3" stroke-linecap="round"/></svg>
-   <h1>Catan Clock &amp; Dice</h1>
+   <h1>Settle &amp; Roll</h1>
   </div>
   <div class="hb"><span class="clock" id="netChip" hidden></span><span class="clock" id="gameTime">Game 0:00</span><span class="clock" id="roundNo">Round 1</span></div>
  </header>
@@ -207,7 +208,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .boardWrap.zoom{overflow:auto;max-height:80vh}.boardWrap.zoom #boardSvg{width:900px;max-width:none;max-height:none}
 #boardSvg.editing{cursor:crosshair;touch-action:manipulation}
 .aw{position:relative}.aw .sh{margin-top:8px;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:#26243a;font-weight:800;font-size:14px;padding:2px 12px;cursor:pointer}
-#picModal{z-index:45}#reqModal{z-index:55}
+#picModal{z-index:45}
+#welcome{z-index:58;background:linear-gradient(var(--sky) 0 60%,var(--grass) 60%)}
+.wHead{display:flex;align-items:center;gap:14px}.wHead svg{width:72px;height:58px;flex:none}.wHead h2{font-size:clamp(30px,7vw,40px)}
+.wGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.wf{border:3px solid var(--ink);border-radius:16px;padding:10px 12px;background:var(--sky2)}.wf b{display:block;font-family:Fredoka,sans-serif;font-size:18px}.wf span{font-size:14px;color:var(--mute)}
+.wBtns{display:grid;gap:10px}
+.disc{font-size:12px;color:var(--mute);margin:14px 0 0}
+@media(max-width:520px){.wGrid{grid-template-columns:minmax(0,1fr)}}#reqModal{z-index:55}
 .whoList button:disabled{opacity:.45;cursor:not-allowed}
 .mini{margin-left:auto;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:#26243a;font-weight:800;padding:2px 10px;cursor:pointer}
 .ok2{color:#1d8a4a;font-weight:800}.red2{color:#d62828;font-weight:800}
@@ -292,10 +300,10 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <div class="edit" id="editBar" hidden>
    <div class="opt"><b>Pieces for</b><div class="owners" id="owners"></div></div>
    <div class="tools" id="tools"></div>
-   <label class="opt" style="margin-top:8px"><input type="checkbox" id="rulesOn" checked> Follow Catan rules (turn off only to fix mistakes)</label>
+   <label class="opt" style="margin-top:8px"><input type="checkbox" id="rulesOn" checked> Follow the official game rules (turn off only to fix mistakes)</label>
    <p class="hint2" id="toolHint"></p>
   </div>
-  <div class="boardWrap" id="boardWrap"><svg id="boardSvg" role="img" aria-label="Catan board"></svg></div>
+  <div class="boardWrap" id="boardWrap"><svg id="boardSvg" role="img" aria-label="Game board"></svg></div>
   <div class="bleg" id="bLeg"></div>
   <p class="mute" id="bNote" style="font-size:14px;margin:8px 0 0"></p>
   <div class="opt" style="margin-top:12px"><button class="btn g" id="shareBtn">Share final picture</button><span id="adminBtns" class="opt"><label class="opt"><input type="checkbox" id="zoom"> Big board (easier to tap)</label><button class="btn" id="toScore">Copy pieces to scoreboard</button><button class="btn" id="clearPieces">Clear pieces</button></span></div>
@@ -330,6 +338,8 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <div class="opt"><label for="tgt"><b>Points to win</b></label><select id="tgt"><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
   <label class="opt"><input type="checkbox" id="ann"> Show a big "Your turn" screen when the turn changes</label>
   <div class="opt"><button class="btn y" id="setupBtn">Start setup placement</button><span class="mute" style="font-size:14px">Guides the starting order: 1, 2, 3… then back …3, 2, 1.</span></div>
+  <div class="opt"><button class="btn" id="aboutBtn">About &amp; welcome screen</button></div>
+  <p class="disc" style="margin:0">Settle &amp; Roll is an unofficial fan-made tool, not affiliated with or endorsed by CATAN GmbH. CATAN® is a trademark of CATAN GmbH.</p>
   <div class="opt"><button class="btn p" id="newGame">New game</button><button class="btn" id="shuffle">Random first player</button></div>
  </div>
 </section>
@@ -359,7 +369,7 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="picT" style="margin:0">Final picture</h2><button class="btn" id="picClose">Close</button></div>
   <div class="opt" id="photoRow" style="margin:10px 0"><label class="btn" for="realPhoto" style="display:inline-flex;align-items:center">Add photo of the real table</label><input type="file" id="realPhoto" accept="image/*" hidden><button class="btn" id="noPhoto" hidden>Remove photo</button></div>
   <div class="picBox"><img id="picImg" alt="Final game picture with board, scores and awards"></div>
-  <div class="opt" style="margin-top:12px"><button class="btn y" id="picShare">Share</button><a class="btn" id="picSave" download="catan-final.png" href="#">Save image</a></div>
+  <div class="opt" style="margin-top:12px"><button class="btn y" id="picShare">Share</button><a class="btn" id="picSave" download="game-final.png" href="#">Save image</a></div>
   <p class="mute" style="font-size:13px;margin:6px 0 0">If Share does not work, tap Save image, or press and hold the picture to save it.</p>
  </div>
 </div>
@@ -368,6 +378,20 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <h2 id="whoT">Which player are you?</h2>
   <p class="mute" style="margin-top:0" id="whoSub"></p>
   <div class="whoList" id="whoList"></div>
+ </div>
+</div>
+<div class="modal welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="wT">
+ <div class="panel mbox">
+  <div class="wHead"><svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="46" rx="26" ry="5" fill="#000" opacity=".15"/><path d="M14 22c-6 0-8 8-3 10-2 6 5 9 9 6 3 4 11 4 13 0 5 3 12-1 10-6 5-3 2-11-4-10-1-6-10-7-12-2-4-4-12-2-13 2z" fill="#fff" stroke="#26243a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="49" cy="24" rx="7" ry="6" fill="#26243a"/><circle cx="51" cy="23" r="1.4" fill="#fff"/><path d="M20 38v8M28 39v8M36 39v8M42 38v8" stroke="#26243a" stroke-width="3" stroke-linecap="round"/></svg>
+   <div><h2 id="wT" style="margin:0">Settle &amp; Roll</h2><p style="margin:2px 0 0">Free dice, timer and score keeper for your Catan® game nights.</p></div></div>
+  <div class="wGrid">
+   <div class="wf"><b>Dice &amp; turn timer</b><span>Big cartoon dice, a countdown for each turn, robber alerts and fair-dice stats.</span></div>
+   <div class="wf"><b>Everyone's phone</b><span>Create a room, friends scan a QR code and play on their own phones.</span></div>
+   <div class="wf"><b>Fair boards</b><span>Random boards for 3–4 and 5–6 players, plus Seafarers-style islands.</span></div>
+   <div class="wf"><b>Scores &amp; awards</b><span>Points add up by themselves. Share the final board and fun award cards.</span></div>
+  </div>
+  <div class="wBtns"><button class="btn y big" data-go="play">Play on this phone</button><button class="btn g big" data-go="create">Create an online room</button><button class="btn big" data-go="join">Join a room</button></div>
+  <p class="disc">Settle &amp; Roll is an unofficial, fan-made helper. It is not affiliated with or endorsed by CATAN GmbH. CATAN® is a trademark of CATAN GmbH. You need your own copy of the game to play.</p>
  </div>
 </div>
 <div class="modal" id="namesModal" hidden role="dialog" aria-modal="true" aria-labelledby="namesT">
@@ -821,7 +845,7 @@ async function buildPicture(){
  const H=pad+150+(bh?bh+30:0)+(ph?ph+30:0)+70+S.n*74+30+(aw.length?60+Math.ceil(aw.length/2)*92:0)+70;
  const cv=document.createElement('canvas');cv.width=W2;cv.height=H;const c=cv.getContext('2d');
  const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8fd8ff');gr.addColorStop(1,'#c9efff');c.fillStyle=gr;c.fillRect(0,0,W2,H);
- let y=pad;c.fillStyle='#26243a';c.font=`700 52px ${F}`;c.fillText('Catan game night',pad,y+50);
+ let y=pad;c.fillStyle='#26243a';c.font=`700 52px ${F}`;c.fillText('Game night',pad,y+50);
  c.font=`600 26px ${F}`;c.fillStyle='#4a4766';c.fillText(`${new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})} · ${(SCEN[S.scen]||SCEN.base).n} · ${mmss(G.game)} · ${G.round} round${G.round===1?'':'s'}`,pad,y+92);
  rr(c,pad,y+108,inner,0,0);c.fillStyle=pc(win);rr(c,pad,y+106,inner,44,14);c.fill();c.lineWidth=4;c.strokeStyle='#26243a';c.stroke();
  c.fillStyle=textOn(pc(win));c.font=`700 30px ${F}`;c.fillText(`${G.won||G.saved?'Winner':'Leading'}: ${S.names[win]} · ${pts(win)} point${pts(win)===1?'':'s'}`,pad+16,y+139);y+=150;
@@ -839,15 +863,15 @@ async function buildPicture(){
  if(aw.length){c.font=`700 34px ${F}`;c.fillStyle='#26243a';c.fillText('Awards',pad,y+30);y+=60;const cw=(inner-20)/2;
   aw.forEach((a,k)=>{const x=pad+(k%2)*(cw+20),yy=y+Math.floor(k/2)*92;c.fillStyle='#ffd23f';rr(c,x,yy,cw,78,16);c.fill();c.lineWidth=3;c.strokeStyle='#26243a';c.stroke();
    c.fillStyle='#26243a';c.font=`600 19px ${F}`;c.fillText(a.t,x+16,yy+28,cw-30);c.font=`700 25px ${F}`;c.fillText(a.n,x+16,yy+60,cw-30)});y+=Math.ceil(aw.length/2)*92}
- c.font=`600 18px ${F}`;c.fillStyle='#4a4766';c.fillText('Made with Catan Clock & Dice',pad,H-30);
+ c.font=`600 18px ${F}`;c.fillStyle='#4a4766';c.fillText('Made with Settle & Roll · unofficial fan tool for CATAN',pad,H-30);
  return new Promise(res=>cv.toBlob(res,'image/png'))}
-let picName='catan-final.png';
-async function showPicture(){picName='catan-final.png';$('picSave').setAttribute('download',picName);$('photoRow').hidden=false;$('picT').textContent='Final picture';$('picModal').hidden=false;$('picImg').removeAttribute('src');toast('Making the picture…');
+let picName='game-final.png';
+async function showPicture(){picName='game-final.png';$('picSave').setAttribute('download',picName);$('photoRow').hidden=false;$('picT').textContent='Final picture';$('picModal').hidden=false;$('picImg').removeAttribute('src');toast('Making the picture…');
  picBlob=await buildPicture();if(picURL)URL.revokeObjectURL(picURL);picURL=URL.createObjectURL(picBlob);$('picImg').src=picURL;$('picSave').href=picURL;$('noPhoto').hidden=!realImg}
 $('shareBtn').onclick=showPicture;
 $('picClose').onclick=()=>{$('picModal').hidden=true};
 $('picShare').onclick=async()=>{if(!picBlob)return;const f=new File([picBlob],picName,{type:'image/png'});
- try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Our Catan game',text:'Final board and scores'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Our game night',text:'Final board and scores'});return}}catch(e){if(e&&e.name==='AbortError')return}
  toast('Sharing is not supported here. Tap Save image instead.')};
 $('realPhoto').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{realImg=im;showPicture()};im.src=u;e.target.value=''};
 $('noPhoto').onclick=()=>{realImg=null;showPicture()};
@@ -884,20 +908,22 @@ function awardCard(a){const W3=1080,H3=1350,F='Fredoka, Nunito, system-ui, sans-
  awardIcon(c,a.t,mx,my,150,col);
  c.textAlign='center';c.fillStyle='#26243a';let fs=96;c.font=`700 ${fs}px ${F}`;while(c.measureText(a.n).width>pw-80&&fs>44){fs-=4;c.font=`700 ${fs}px ${F}`}c.fillText(a.n,W3/2,py+620);
  c.font=`600 42px ${F}`;c.fillStyle='#4a4766';c.fillText(a.d,W3/2,py+700,pw-80);
- c.font=`700 40px ${F}`;c.fillStyle='#26243a';c.fillText('Catan game night',W3/2,H3-120);
+ c.font=`700 40px ${F}`;c.fillStyle='#26243a';c.fillText('Game night · Settle & Roll',W3/2,H3-120);
  c.font=`600 30px ${F}`;c.fillStyle='#26243a';c.fillText(`${new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})} · ${(SCEN[S.scen]||SCEN.base).n}`,W3/2,H3-70,W3-120);
  return new Promise(res=>cv.toBlob(res,'image/png'))}
 const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-async function showCard(a){picName='catan-award-'+slug(a.t)+'.png';$('photoRow').hidden=true;$('picT').textContent=a.t;$('picModal').hidden=false;$('picImg').removeAttribute('src');
+async function showCard(a){picName='award-'+slug(a.t)+'.png';$('photoRow').hidden=true;$('picT').textContent=a.t;$('picModal').hidden=false;$('picImg').removeAttribute('src');
  picBlob=await awardCard(a);if(picURL)URL.revokeObjectURL(picURL);picURL=URL.createObjectURL(picBlob);$('picImg').src=picURL;$('picSave').href=picURL;$('picSave').setAttribute('download',picName)}
 $('awards').addEventListener('click',e=>{const b=e.target.closest('button[data-card]');if(!b)return;const a=curAwards[+b.dataset.card];if(a)showCard(a)});
 $('awAll').onclick=async()=>{const list=curAwards.filter(a=>a.t!=='Game length');if(!list.length)return;toast('Making '+list.length+' cards…');
- const files=[];for(const a of list){const bl=await awardCard(a);files.push(new File([bl],'catan-award-'+slug(a.t)+'.png',{type:'image/png'}))}
- try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'Catan awards'});return}}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){toast('Tap "Share all award cards" again');return}}
+ const files=[];for(const a of list){const bl=await awardCard(a);files.push(new File([bl],'award-'+slug(a.t)+'.png',{type:'image/png'}))}
+ try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'Game night awards'});return}}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){toast('Tap "Share all award cards" again');return}}
  toast('Sharing many pictures is not supported here. Tap "Share card" on each award.')};
 
 /* ---------- online play ---------- */
-const devId=load('ccd-dev',null)||(()=>{const d=Math.random().toString(36).slice(2,10);save('ccd-dev',d);return d})();
+let devSecret=load('ccd-secret',null);if(!devSecret){const a=new Uint8Array(24);crypto.getRandomValues(a);devSecret=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');save('ccd-secret',devSecret)}
+let devId='';
+const idReady=(async()=>{try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(devSecret));devId=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}catch(e){devId=''}})();
 let ON=load('ccd-online',{url:'',key:'',code:''});
 const CFG=window.CATAN_CONFIG||{};const BUILT=!!(CFG.supabaseUrl&&CFG.supabaseKey&&!/PASTE/i.test(CFG.supabaseUrl+CFG.supabaseKey));if(BUILT){ON.url=CFG.supabaseUrl.trim();ON.key=CFG.supabaseKey.trim()}
 let sb=null,ch=null,room=null,applying=false,upT=null,peers=[],netState='off';
@@ -913,14 +939,20 @@ function deny(kind){toast(kind==='turn'?(meOk()?`Wait — it is ${S.names[G.cur]
 let toastT=null;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
 function loadScript(srcs){return new Promise((res,rej)=>{const one=i=>{if(i>=srcs.length)return rej(new Error('load'));const sc=document.createElement('script');sc.src=srcs[i];sc.onload=res;sc.onerror=()=>{sc.remove();one(i+1)};document.head.appendChild(sc)};one(0)})}
 async function client(){if(sb)return sb;if(!window.supabase)await loadScript(['vendor/supabase.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js']);sb=window.supabase.createClient(ON.url.trim(),ON.key.trim(),{auth:{persistSession:false,autoRefreshToken:false}});return sb}
-const newCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
+const newCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
 function packed(){G.paused=paused;G.at=Date.now();return{S:pickS(),G,host:room.host,seats:room.seats}}
-function sync(){if(!room||applying)return;G.ver=(G.ver||0)+1;const data=packed();
- try{if(ch)ch.send({type:'broadcast',event:'s',payload:{from:devId,data}})}catch(e){}
- clearTimeout(upT);upT=setTimeout(async()=>{if(!room)return;try{const{error}=await sb.from('catan_games').upsert({code:room.code,state:packed(),updated_at:new Date().toISOString()});if(error)setNet('bad','Save error')}catch(e){}},400)}
+const fnMissing=e=>/PGRST202|42883|42P01|could not find the function|schema cache|does not exist/i.test((e.code||'')+' '+(e.message||''));
+function errMsg(e){return fnMissing(e)?'Run the new SQL step in Supabase (see the guide below)':/fetch|network/i.test(e.message||'')?'Cannot reach Supabase — check the URL and internet':/api key|jwt|401/i.test(e.message||'')?'Wrong key — use the anon / publishable key':'Error: '+(e.message||'unknown')}
+let rfT=null;
+function sync(){if(!room||applying||!(isHost()||meOk()))return;G.ver=(G.ver||0)+1;clearTimeout(upT);upT=setTimeout(saveNow,120)}
+async function saveNow(){if(!room||!sb)return;try{const{data,error}=await sb.rpc('room_save',{p_code:room.code,p_state:packed(),p_secret:devSecret});
+ if(error){setNet('bad',errMsg(error));return}
+ if(data===false){refetch();return}
+ if(netState!=='ok')setNet('ok','Online · '+room.code);
+ try{if(ch)ch.send({type:'broadcast',event:'s',payload:{v:G.ver}})}catch(e){}}catch(e){setNet('wait','Reconnecting…')}}
 function apply(data,from,force){
  if(!data||!data.G||!room)return;const inc=data.G,iv=inc.ver||0,lv=G.ver||0;
- if(!force){if(iv<lv)return;if(iv===lv&&(from==='db'||from<devId))return}
+ if(!force&&iv<=lv)return;
  const o={cur:G.cur,setup:G.setup,sbp:G.sbp,round:G.round,rid:G.rid||0,won:G.won,saved:G.saved,start:G.start,hl:G.hist.length};
  SHARED.forEach(k=>{if(data.S&&data.S[k]!=null)S[k]=data.S[k]});save('ccd-set',S);
  const oldMe=myIdx(),oldHost=isHost();if(data.host)room.host=data.host;if(Array.isArray(data.seats))room.seats=data.seats;
@@ -955,28 +987,30 @@ function setNet(k,txt){netState=k;const st=$('onState');st.textContent=txt;st.cl
  const c=$('netChip');c.hidden=!room;$('liveDot').hidden=!(room&&k==='ok');if(room)c.textContent=(k==='ok'?'Online':'Offline')+' · '+room.code+(meName()?' · '+meName():'')}
 async function joinRoom(code,create){
  code=(code||'').trim().toUpperCase();if(!code)return toast('Type the room code');
+ await idReady;if(!devId){setNet('bad','Open the app from its website (https) to play online');return}
  setNet('wait','Connecting…');
  try{await client()}catch(e){setNet('bad','Could not load the online part. Check internet.');return}
  try{
-  if(create){room={code,host:devId,seats:EMPTY6()};G.ver=(G.ver||0)+1;const{error}=await sb.from('catan_games').insert({code,state:packed()});
-   if(error){room=null;setNet('bad',error.code==='42P01'||/relation|schema cache/i.test(error.message)?'Table missing — run the SQL step':/fetch|network/i.test(error.message)?'Cannot reach Supabase — check the URL and internet':/api key|jwt|401/i.test(error.message)?'Wrong key — use the anon / publishable key':'Error: '+error.message);return}}
-  else{const{data,error}=await sb.from('catan_games').select('state').eq('code',code).maybeSingle();
-   if(error){setNet('bad',/fetch|network/i.test(error.message)?'Cannot reach Supabase — check the URL and internet':'Error: '+error.message);return}if(!data){setNet('bad','Room '+code+' not found');return}
-   room={code,host:data.state.host,seats:Array.isArray(data.state.seats)?data.state.seats:EMPTY6()};apply(data.state,'db',true)}
+  if(create){room={code,host:devId,seats:EMPTY6()};G.ver=(G.ver||0)+1;const{data,error}=await sb.rpc('room_create',{p_code:code,p_state:packed(),p_secret:devSecret});
+   if(error){room=null;setNet('bad',errMsg(error));return}
+   if(data===false){room=null;return joinRoom(newCode(),true)}}
+  else{const{data,error}=await sb.rpc('room_get',{p_code:code});
+   if(error){setNet('bad',errMsg(error));return}if(!data){setNet('bad','Room '+code+' not found');return}
+   room={code,host:data.host,seats:Array.isArray(data.seats)?data.seats:EMPTY6()};apply(data,'db',true)}
  }catch(e){room=null;setNet('bad','Could not connect. Check the keys and internet.');return}
  ON.code=code;save('ccd-online',ON);
  if(ch){try{sb.removeChannel(ch)}catch(e){}}
  ch=sb.channel('catan-'+code,{config:{broadcast:{self:false},presence:{key:devId}}});
- ch.on('broadcast',{event:'s'},({payload})=>{if(payload)apply(payload.data,payload.from)});
+ ch.on('broadcast',{event:'s'},()=>{clearTimeout(rfT);rfT=setTimeout(refetch,60)});
  ch.on('broadcast',{event:'req'},({payload})=>{if(payload&&isHost())seatRequest(payload)});
  ch.on('broadcast',{event:'deny'},({payload})=>{if(payload&&payload.dev===devId){$('waitModal').hidden=true;toast(payload.why||'The admin said no');askWho()}});
  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();peers=Object.values(st).map(a=>a[0]).filter(Boolean);renderOnline()});
- ch.subscribe(async status=>{if(status==='SUBSCRIBED'){setNet('ok','Online · '+code);track();if(create)sync()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){if(room)setNet('wait','Reconnecting…')}});
+ ch.subscribe(async status=>{if(status==='SUBSCRIBED'){setNet('ok','Online · '+code);track();refetch()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){if(room)setNet('wait','Reconnecting…')}});
  applying=true;renderSetup();render();applying=false;renderOnline();
  if(create)askNames();else if(!meOk()&&!isHost())askWho()
 }
 function track(){try{if(ch)ch.track({host:isHost(),dev:devId})}catch(e){}}
-async function refetch(){if(!room||!sb)return;try{const{data}=await sb.from('catan_games').select('state').eq('code',room.code).maybeSingle();if(data)apply(data.state,'db')}catch(e){}}
+async function refetch(){if(!room||!sb)return;try{const{data,error}=await sb.rpc('room_get',{p_code:room.code});if(!error&&data)apply(data,'db')}catch(e){}}
 function leave(){if(ch){try{sb.removeChannel(ch)}catch(e){}}ch=null;room=null;peers=[];ON.code='';save('ccd-online',ON);setNet('off','Not connected');renderSetup();renderClock();renderOnline()}
 let nmTmp=null;
 function askNames(){nmTmp={n:S.n,names:S.names.slice(),colors:S.colors.slice()};nmTmp.names=nmTmp.names.map((n,i)=>/^Player \d$/.test(n)?'':n);$('nmN').value=nmTmp.n;drawNames();$('namesModal').hidden=false}
@@ -1010,22 +1044,66 @@ $('waitCancel').onclick=()=>{$('waitModal').hidden=true;pendingSeat=-1;askWho()}
 $('reqAllow').onclick=()=>{const r=reqQ.shift();if(r){setSeat(r.seat,r.dev);toast(S.names[r.seat]+' joined')}showReq()};
 $('reqDeny').onclick=()=>{const r=reqQ.shift();if(r){try{ch.send({type:'broadcast',event:'deny',payload:{dev:r.dev}})}catch(err){}}showReq()};
 const invite=()=>location.href.split('#')[0]+'#join='+room.code+(BUILT?'':'&u='+encodeURIComponent(ON.url.trim())+'&k='+encodeURIComponent(ON.key.trim()));
-const SQL=`create table if not exists public.catan_games (
+const SQL=`-- Settle & Roll: secure rooms (safe to run again)
+create table if not exists public.catan_games (
   code text primary key,
   state jsonb not null,
   updated_at timestamptz not null default now()
 );
-grant select, insert, update on table public.catan_games to anon, authenticated;
 alter table public.catan_games enable row level security;
 drop policy if exists "anyone can read games" on public.catan_games;
 drop policy if exists "anyone can create games" on public.catan_games;
 drop policy if exists "anyone can update games" on public.catan_games;
-create policy "anyone can read games" on public.catan_games
-  for select to anon, authenticated using (true);
-create policy "anyone can create games" on public.catan_games
-  for insert to anon, authenticated with check (true);
-create policy "anyone can update games" on public.catan_games
-  for update to anon, authenticated using (true) with check (true);
+revoke all on table public.catan_games from anon, authenticated;
+create extension if not exists pgcrypto with schema extensions;
+
+create or replace function public.room_dev_id(p_secret text) returns text
+language sql immutable set search_path = '' as $f$
+  select left(encode(extensions.digest(p_secret, 'sha256'), 'hex'), 16)
+$f$;
+
+create or replace function public.room_get(p_code text) returns jsonb
+language sql stable security definer set search_path = '' as $f$
+  select state from public.catan_games where code = upper(p_code)
+$f$;
+
+create or replace function public.room_create(p_code text, p_state jsonb, p_secret text) returns boolean
+language plpgsql security definer set search_path = '' as $f$
+begin
+  if length(p_secret) < 20 or length(p_code) < 6 or octet_length(p_state::text) > 300000 then return false; end if;
+  insert into public.catan_games(code, state)
+  values (upper(p_code), p_state || jsonb_build_object('host', public.room_dev_id(p_secret)));
+  return true;
+exception when unique_violation then return false;
+end $f$;
+
+create or replace function public.room_save(p_code text, p_state jsonb, p_secret text) returns boolean
+language plpgsql security definer set search_path = '' as $f$
+declare cur jsonb; me text := public.room_dev_id(p_secret); new_state jsonb;
+begin
+  if octet_length(p_state::text) > 300000 then return false; end if;
+  select state into cur from public.catan_games where code = upper(p_code) for update;
+  if cur is null then return false; end if;
+  if coalesce((p_state->'G'->>'ver')::bigint, 0) <= coalesce((cur->'G'->>'ver')::bigint, 0) then return false; end if;
+  if (cur->>'host') = me then
+    new_state := p_state;
+    if coalesce(new_state->>'host', '') <> me
+       and not coalesce((new_state->'seats') ? (new_state->>'host'), false) then
+      new_state := new_state || jsonb_build_object('host', me);
+    end if;
+  elsif coalesce((cur->'seats') ? me, false) then
+    new_state := p_state || jsonb_build_object('host', cur->'host', 'seats', cur->'seats', 'S', cur->'S');
+  else
+    return false;
+  end if;
+  update public.catan_games set state = new_state, updated_at = now() where code = upper(p_code);
+  return true;
+end $f$;
+
+revoke all on function public.room_dev_id(text) from public, anon, authenticated;
+grant execute on function public.room_get(text) to anon, authenticated;
+grant execute on function public.room_create(text, jsonb, text) to anon, authenticated;
+grant execute on function public.room_save(text, jsonb, text) to anon, authenticated;
 notify pgrst, 'reload schema';`;
 const GUIDE=`<details class="guide"${ON.url?'':' open'}><summary>How to set up Supabase (one time, about 5 minutes)</summary><ol>
 <li>Go to <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>, sign in and make a <b>New project</b> (the free plan is enough).</li>
@@ -1045,13 +1123,13 @@ async function renderOnline(){
  const host=isHost();const fileWarn=location.protocol==='file:'?'<p class="hostnote">Invite links work only when the app is online (for example on Netlify). Friends can still type the room code and keys.</p>':'';
  const online=new Set(peers.map(p=>p.dev));const adminOn=online.has(room.host);
  const plist=S.names.slice(0,S.n).map((n,i)=>{const d=room.seats[i];const st=!d?'<span class="mute">no phone yet</span>':d===devId?'<span class="mute">this phone</span>':online.has(d)?'<span class="ok2">connected</span>':'<span class="mute">offline</span>';
-  return `<div class="peer"><span class="dot" style="background:${S.colors[i]}"></span><b>${esc(n)}</b>${d===room.host?' <span class="mute">(admin)</span>':''} · ${st}${host&&d&&d!==devId?`<button class="mini" data-free="${i}">Remove</button>`:''}</div>`}).join('')
+  return `<div class="peer"><span class="dot" style="background:${S.colors[i]}"></span><b>${esc(n)}</b>${d===room.host?' <span class="mute">(admin)</span>':''} · ${st}${host&&d&&d!==devId?`<button class="mini" data-admin="${i}">Make admin</button><button class="mini" data-free="${i}">Remove</button>`:''}</div>`}).join('')
   +(room.seats.includes(room.host)?'':`<div class="peer"><span class="dot" style="background:#ffd23f"></span><b>Banker</b> <span class="mute">(admin, not playing)</span> · ${adminOn?'<span class="ok2">connected</span>':'<span class="mute">offline</span>'}</div>`)
   +`<p class="mute" style="font-size:14px;margin:8px 0 0">${peers.length} phone${peers.length===1?'':'s'} connected${peers.length>room.seats.filter(Boolean).length+(room.seats.includes(room.host)?0:1)?' (some are watching)':''}.</p>`;
  b.innerHTML=`${fileWarn}<div class="ongrid"><div><div class="mute">Room code</div><div class="code">${esc(room.code)}</div><div class="qr" id="qr"><span class="mute">QR code…</span></div><div class="link" id="lnk"></div><div class="opt" style="margin-top:8px"><button class="btn y" data-a="copy">Copy invite link</button></div></div>
   <div><h3>This phone is</h3><div class="opt"><button class="btn" data-a="who">${meOk()?esc(S.names[myIdx()]):host?'Banker (not playing)':'Choose player'}</button>${host?'<span class="mute">You are the admin</span>':''}</div>
   <h3 style="margin-top:16px">Players and phones</h3>${plist}
-  <div class="opt" style="margin-top:14px">${host||adminOn?'':'<button class="btn" data-a="takeover">Become admin (admin phone is offline)</button>'}<button class="btn p" data-a="leave">Leave room</button></div></div></div>`;
+  <div class="opt" style="margin-top:14px"><button class="btn p" data-a="leave">Leave room</button></div></div></div>`;
  const link=invite();$('lnk').textContent=link;
  try{if(!window.qrcode)await loadScript(['vendor/qrcode.js','https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js']);const q=window.qrcode(0,'L');q.addData(link);q.make();if($('qr'))$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){if($('qr'))$('qr').innerHTML='<span class="mute">Use the link or code</span>'}
 }
@@ -1065,9 +1143,10 @@ $('onBody').addEventListener('click',async e=>{const b=e.target.closest('button[
  else if(a==='copy'){try{await navigator.clipboard.writeText(invite());toast('Invite link copied — send it on WhatsApp')}catch(err){toast('Press and hold the link to copy it')}}
  else if(a==='who'){if(meOk()&&!isHost())return toast('Ask the admin to remove you first');askWho()}
  else if(a==='leave')leave();
- else if(a==='takeover'){if(new Set(peers.map(p=>p.dev)).has(room.host))return toast('The admin phone is online');if(Date.now()-takeT>3000){takeT=Date.now();b.textContent='Tap again to confirm';return}room.host=devId;track();renderSetup();renderOnline();sync();toast('This phone is now the admin')}
+
 });
-$('onBody').addEventListener('click',e=>{const b=e.target.closest('button[data-free]');if(!b||!isHost())return;const i=+b.dataset.free;room.seats[i]=null;track();sync();renderOnline();toast(S.names[i]+' is free now')});
+$('onBody').addEventListener('click',e=>{const ba=e.target.closest('button[data-admin]');if(ba&&isHost()){const i=+ba.dataset.admin;const d=room.seats[i];if(!d)return;if(ba.dataset.ok!=='1'){ba.dataset.ok='1';ba.textContent='Tap again';setTimeout(()=>{ba.dataset.ok='';ba.textContent='Make admin'},3000);return}G.ver=(G.ver||0)+1;room.host=d;saveNow();track();renderSetup();renderOnline();renderClock();toast(S.names[i]+' is the admin now');return}
+ const b=e.target.closest('button[data-free]');if(!b||!isHost())return;const i=+b.dataset.free;room.seats[i]=null;track();sync();renderOnline();toast(S.names[i]+' is free now')});
 $('onBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jCode'){e.preventDefault();joinRoom(e.target.value,false)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refetch()});
 setInterval(()=>{if(room&&!document.hidden)refetch()},15000);
@@ -1095,6 +1174,11 @@ function showTab(t){if(!['play','scores','board','phones','history','setup'].inc
  document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});save('ccd-tab',t);window.scrollTo(0,0);if(t==='board')drawBoard()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
 showTab(load('ccd-tab','play'));
+$('welcome').addEventListener('click',async e=>{const b=e.target.closest('button[data-go]');if(!b)return;save('ccd-welcomed',true);$('welcome').hidden=true;const g=b.dataset.go;
+ if(g==='play')showTab('play');
+ else{showTab('phones');await renderOnline();if(g==='create'){const c=document.querySelector('[data-a=create]');if(c)c.click();else toast('First connect Supabase (see the guide)')}else{const j=$('jCode');if(j)j.focus();else toast('First connect Supabase (see the guide)')}}});
+$('aboutBtn').onclick=()=>{$('welcome').hidden=false};
+if(!load('ccd-welcomed',false)&&!location.hash.startsWith('#join='))$('welcome').hidden=false;
 renderSetup();render();renderHistory();startOnline();
 }
 </script>

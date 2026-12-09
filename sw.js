@@ -1,5 +1,5 @@
-// Catan Clock & Dice - offline support
-const CACHE = 'catan-clock-v7';
+// Settle & Roll - offline support
+const CACHE = 'settle-roll-v9';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'vendor/supabase.js', 'vendor/qrcode.js', 'config.js'];
 
 self.addEventListener('install', e => {
