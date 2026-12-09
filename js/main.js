@@ -78,9 +78,7 @@ function updateTabs() {
   const ok = allowedTabs();
   document.querySelectorAll('#tabs a').forEach(a => (a.hidden = !ok.includes(a.dataset.tab)));
   $('tabs').style.gridTemplateColumns = `repeat(${ok.length}, minmax(0, 1fr))`;
-  const chip = $('modeChip');
-  chip.hidden = APPMODE === 'online' && !!room;
-  chip.textContent = APPMODE === 'online' ? 'Online · not in a room' : 'One phone';
+  $('modeLabel').textContent = APPMODE === 'online' ? 'Online' : APPMODE === 'local' ? 'One phone' : 'Menu';
   if (!ok.includes(currentTab())) showTab(ok[0], true);
   else showTab(currentTab(), true);
 }
@@ -139,7 +137,6 @@ $('welcome').addEventListener('click', e => {
 $('menuClose').onclick = () => ($('welcome').hidden = true);
 $('menuBtn').onclick = openMenu;
 $('aboutBtn').onclick = openMenu;
-$('modeChip').onclick = openMenu;
 
 /* ---------- start card ---------- */
 $('startBtn').onclick = startGame;

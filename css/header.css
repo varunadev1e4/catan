@@ -43,8 +43,20 @@
   white-space: nowrap;
 }
 .clock.menuBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--sun);
   box-shadow: 0 3px 0 #26243a;
+  cursor: pointer;
+}
+.clock.menuBtn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #26243a;
+  stroke-width: 2.6;
+  stroke-linecap: round;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .logo {

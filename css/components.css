@@ -1088,8 +1088,7 @@ pre.sql {
 .modeCard.on .cur {
   display: block;
 }
-.menuBtn,
-#modeChip {
+.menuBtn {
   cursor: pointer;
   font-family: Fredoka, sans-serif;
   font-size: 18px;

@@ -298,7 +298,7 @@ function setNet(k, txt) {
   $('liveDot').hidden = !(room && k === 'ok');
   if (room)
     c.textContent =
-      (k === 'ok' ? 'Online' : 'Offline') + ' · ' + room.code + (meName() ? ' · ' + meName() : '');
+      (k === 'ok' ? 'Room ' : 'Reconnecting · ') + room.code + (meName() ? ' · ' + meName() : '');
 }
 async function joinRoom(code, create) {
   code = (code || '').trim().toUpperCase();
