@@ -112,6 +112,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
   <h2>Ready to play?</h2>
   <div class="chipsP" id="startPlayers"></div>
   <p class="startInfo" id="startInfo"></p>
+  <p class="hostnote" id="startRoom" hidden></p>
   <div id="startCtl">
    <div class="opt"><button class="btn" id="editPlayers">Change players or rules</button></div>
    <div class="opt" style="margin-top:10px"><label for="firstSel"><b>Who goes first?</b></label><select id="firstSel"></select></div>
@@ -167,6 +168,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .prow input[type=text]{min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;background:#fff;color:var(--ink)}
 .sw{display:flex;gap:4px;flex-wrap:wrap}
 .sw button{width:32px;height:32px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;padding:0}
+.sw button:disabled{opacity:.25;cursor:not-allowed}
 .sw button.on{box-shadow:0 0 0 3px var(--sun)}
 .opt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .opt select{min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;background:#fff;color:var(--ink)}
@@ -238,6 +240,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .disc{font-size:12px;color:var(--mute);margin:14px 0 0}
 @media(max-width:520px){.wGrid{grid-template-columns:minmax(0,1fr)}}#reqModal{z-index:55}
 .whoList button:disabled{opacity:.45;cursor:not-allowed}
+.dotb{width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;flex:none;padding:0}
 .mini{margin-left:auto;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:#26243a;font-weight:800;padding:2px 10px;cursor:pointer}
 .ok2{color:#1d8a4a;font-weight:800}.red2{color:#d62828;font-weight:800}
 .peer{flex-wrap:wrap}
@@ -330,7 +333,7 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <div class="opt" style="margin-top:12px"><button class="btn g" id="shareBtn">Share final picture</button><span id="adminBtns" class="opt"><label class="opt"><input type="checkbox" id="zoom"> Big board (easier to tap)</label><button class="btn" id="toScore">Copy pieces to scoreboard</button><button class="btn" id="clearPieces">Clear pieces</button></span></div>
  </div>
  <div class="panel full" data-tab-of="history">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Game history</h2><button class="btn" id="clearHist">Clear history</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Game history</h2><p class="mute" style="flex-basis:100%;margin:0;font-size:14px">Saved only on this phone. Clearing it never touches other players' phones.</p><button class="btn" id="clearHist">Clear history on this phone</button></div>
   <div class="hgrid">
    <div><h3 style="margin-top:12px">Leaderboard</h3><div id="board"></div></div>
    <div><h3 style="margin-top:12px">Past games</h3><div id="past"></div></div>
@@ -344,9 +347,12 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
  <div class="panel full setup" data-tab-of="setup">
   <h2>Setup</h2>
   <p class="hostnote" id="hostNote" hidden>Only the admin can change players and rules. The "This phone" options are just for you.</p>
+  <div id="playersSec">
   <h3 class="sec">Players</h3>
   <div class="opt"><label for="nP"><b>How many</b></label><select id="nP"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
   <div id="prows" class="setup"></div>
+  </div>
+  <p class="hostnote" id="playersOnline" hidden style="margin-top:12px">In an online room, players join with their own name. The admin lets them in and gives colours in the <b>Phones</b> tab.</p>
   <h3 class="sec">Game rules</h3>
   <div class="opt"><label for="scen"><b>Game</b></label><select id="scen"></select></div>
   <div class="opt"><label for="tgt"><b>Points to win</b></label><select id="tgt"><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select>
@@ -395,11 +401,14 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <p class="mute" style="font-size:13px;margin:6px 0 0">If Share does not work, tap Save image, or press and hold the picture to save it.</p>
  </div>
 </div>
-<div class="modal" id="whoModal" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
+<div class="modal" id="idModal" hidden role="dialog" aria-modal="true" aria-labelledby="idT">
  <div class="panel mbox">
-  <h2 id="whoT">Which player are you?</h2>
-  <p class="mute" style="margin-top:0" id="whoSub"></p>
-  <div class="whoList" id="whoList"></div>
+  <h2 id="idT">Join the game</h2>
+  <p class="mute" style="margin-top:0" id="idSub"></p>
+  <label class="fld"><b>Your name</b><input id="idName" maxlength="16" autocomplete="nickname" placeholder="e.g. Ravi"></label>
+  <div id="idColWrap"><b>Your colour</b><div class="sw" id="idColors" style="margin-top:6px"></div></div>
+  <label class="opt" id="idBankerRow" style="margin-top:10px"><input type="checkbox" id="idBanker"> I am only the banker (not playing)</label>
+  <div class="opt" style="margin-top:14px"><button class="btn y big" id="idGo">Continue</button><button class="btn" id="idWatch">Just watch</button></div>
  </div>
 </div>
 <div class="modal welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="wT">
@@ -416,20 +425,11 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <p class="disc">Settle &amp; Roll is an unofficial, fan-made helper. It is not affiliated with or endorsed by CATAN GmbH. CATAN® is a trademark of CATAN GmbH. You need your own copy of the game to play.</p>
  </div>
 </div>
-<div class="modal" id="namesModal" hidden role="dialog" aria-modal="true" aria-labelledby="namesT">
- <div class="panel mbox">
-  <h2 id="namesT">Who is playing?</h2>
-  <p class="mute" style="margin-top:0">Your room is ready. Type the names and pick colours. Only people in this room will see them.</p>
-  <div class="opt"><label for="nmN"><b>Players</b></label><select id="nmN"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-  <div id="nmRows" class="setup" style="margin-top:10px"></div>
-  <div class="opt" style="margin-top:14px"><button class="btn y big" id="nmGo">Continue</button></div>
- </div>
-</div>
 <div class="modal" id="waitModal" hidden role="dialog" aria-modal="true" aria-labelledby="waitT">
  <div class="panel mbox" style="text-align:center">
   <h2 id="waitT">Waiting for the admin…</h2>
-  <p>You asked to play as <b id="waitName"></b>. The admin's phone will show a message to allow it.</p>
-  <div class="opt" style="justify-content:center"><button class="btn y" id="waitAgain">Ask again</button><button class="btn" id="waitCancel">Pick another name</button></div>
+  <p>You asked to join as <b id="waitName"></b>. The admin's phone will show your request.</p>
+  <div class="opt" style="justify-content:center"><button class="btn y" id="waitAgain">Ask again</button><button class="btn" id="waitCancel">Change my name</button></div>
  </div>
 </div>
 <div class="modal" id="reqModal" hidden role="dialog" aria-modal="true" aria-labelledby="reqT">
@@ -437,7 +437,8 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <span id="reqDot" style="display:inline-block;width:56px;height:56px;border-radius:50%;border:4px solid var(--ink)"></span>
   <h2 id="reqT">New player request</h2>
   <p id="reqText"></p>
-  <div class="opt" style="justify-content:center"><button class="btn g big" id="reqAllow">Allow</button><button class="btn p big" id="reqDeny">Deny</button></div>
+  <div id="reqColWrap"><b>Give a colour</b><div class="sw" id="reqColors" style="justify-content:center;margin:6px 0 4px"></div></div>
+  <div class="opt" style="justify-content:center"><button class="btn g big" id="reqAllow">Allow</button><button class="btn p big" id="reqDeny">Reject</button></div>
  </div>
 </div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mT">
@@ -675,8 +676,11 @@ function renderStart(){const st=!!G.started;$('startCard').hidden=st;$('stage').
  $('startPlayers').innerHTML=S.names.slice(0,S.n).map((n,i)=>`<span><i style="background:${S.colors[i]}"></i>${esc(n)}</span>`).join('');
  $('startInfo').textContent=`${(SCEN[S.scen]||SCEN.base).n} · ${S.target} points to win · ${S.secs?'turn time '+mmss(S.secs*1000):'no turn timer'}`;
  const fs=$('firstSel'),cur=fs.value;fs.innerHTML='<option value="r">Random</option>'+S.names.slice(0,S.n).map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');fs.value=cur&&(cur==='r'||+cur<S.n)?cur:'r';
- const host=can('host');$('startCtl').hidden=!host;$('startWait').hidden=host}
-function startGame(){if(!can('host'))return deny('host');const v=$('firstSel').value;const first=v==='r'?Math.floor(Math.random()*S.n):+v;
+ const host=can('host');$('startCtl').hidden=!host;$('startWait').hidden=host;
+ $('editPlayers').textContent=room?'Change rules':'Change players or rules';
+ $('startRoom').hidden=!room;if(room)$('startRoom').innerHTML=S.n<2?`Room code <b>${esc(room.code)}</b> — friends join from the <b>Phones</b> tab. You need at least 2 players.`:`Room code <b>${esc(room.code)}</b> · ${S.n} players joined.`;
+ $('startBtn').disabled=S.n<2;if(!S.n)$('startPlayers').innerHTML='<span class="mute" style="border:0;background:none">No players yet</span>'}
+function startGame(){if(!can('host'))return deny('host');if(S.n<2)return toast('You need at least 2 players');const v=$('firstSel').value;const first=v==='r'?Math.floor(Math.random()*S.n):+v;
  const keep={board:G.board,pieces:G.pieces||{v:{},e:{}},robber:G.robber};G=fresh();Object.assign(G,keep,{started:true,first,cur:first});G.turns=[0,0,0,0,0,0];G.turns[first]=1;paused=false;
  if($('guideSel').checked){G.setup=0;G.cur=setupPlayer(0)}
  newTurnUI();$('dice').innerHTML='';render();
@@ -684,6 +688,7 @@ function startGame(){if(!can('host'))return deny('host');const v=$('firstSel').v
 function renderSetup(){
  $('nP').value=S.n;$('tSec').value=S.secs;$('mode').value=S.mode;$('evt').checked=S.evt;$('sbp').checked=S.sbp;$('snd').checked=S.snd;$('awake').checked=S.awake;$('tgt').value=S.target;$('scen').value=S.scen;$('ann').checked=S.ann;$('vib').checked=S.vib;
  $('prows').innerHTML=S.names.slice(0,S.n).map((n,i)=>`<div class="prow"><b>${i+1}</b><input type="text" maxlength="16" value="${esc(n)}" data-i="${i}" aria-label="Name of player ${i+1}"><div class="sw">${COLORS.map(c=>`<button data-i="${i}" data-c="${c}" class="${S.colors[i]===c?'on':''}" style="background:${c}" aria-label="Colour ${c} for player ${i+1}"></button>`).join('')}</div></div>`).join('');
+ $('playersSec').hidden=!!room;$('playersOnline').hidden=!room;
  const lockS=!can('host');document.querySelectorAll('.setup input,.setup select,.setup button').forEach(el=>{if(!['snd','awake','vib','ann','install'].includes(el.id))el.disabled=lockS});$('hostNote').hidden=!lockS;
 }
 const saveS=()=>{save('ccd-set',S);sync()};
@@ -999,7 +1004,7 @@ function apply(data,from,force){
  const newGame=G.start!==o.start;
  if(newGame||((G.rid||0)===o.rid&&G.hist.length<o.hl)){$('dice').innerHTML='';$('banner').classList.remove('show');$('seven').hidden=true}
  applying=true;renderSetup();render();renderOnline();applying=false;setNet(netState,$('onState').textContent);
- if(myIdx()!==oldMe){$('waitModal').hidden=true;if(meOk()){toast('Admin allowed it. You are '+S.names[myIdx()]);buzz(80)}else if(oldMe>=0){toast('The admin removed you from '+S.names[oldMe]);if(!force)askWho()}}
+ if(myIdx()!==oldMe){$('waitModal').hidden=true;if(meOk()){toast('Admin allowed it. You are '+S.names[myIdx()]);buzz(80)}else if(oldMe>=0){toast('The admin removed you from the game');}}
  if(isHost()&&!oldHost)toast('This phone is now the admin');
  if(force)return;
  if(!newGame&&(G.rid||0)>o.rid&&G.hist[0])remoteRoll();
@@ -1028,7 +1033,7 @@ async function joinRoom(code,create){
  setNet('wait','Connecting…');
  try{await client()}catch(e){setNet('bad','Could not load the online part. Check internet.');return}
  try{
-  if(create){room={code,host:devId,seats:EMPTY6()};G.ver=(G.ver||0)+1;const{data,error}=await sb.rpc('room_create',{p_code:code,p_state:packed(),p_secret:devSecret});
+  if(create){room={code,host:devId,seats:EMPTY6()};S.n=0;S.names=DEF.slice();S.colors=COLORS.slice(0,6);save('ccd-set',S);G=fresh();paused=false;G.ver=(G.ver||0)+1;const{data,error}=await sb.rpc('room_create',{p_code:code,p_state:packed(),p_secret:devSecret});
    if(error){room=null;setNet('bad',errMsg(error));return}
    if(data===false){room=null;return joinRoom(newCode(),true)}}
   else{const{data,error}=await sb.rpc('room_get',{p_code:code});
@@ -1040,45 +1045,59 @@ async function joinRoom(code,create){
  ch=sb.channel('catan-'+code,{config:{broadcast:{self:false},presence:{key:devId}}});
  ch.on('broadcast',{event:'s'},()=>{clearTimeout(rfT);rfT=setTimeout(refetch,60)});
  ch.on('broadcast',{event:'req'},({payload})=>{if(payload&&isHost())seatRequest(payload)});
- ch.on('broadcast',{event:'deny'},({payload})=>{if(payload&&payload.dev===devId){$('waitModal').hidden=true;toast(payload.why||'The admin said no');askWho()}});
+ ch.on('broadcast',{event:'deny'},({payload})=>{if(payload&&payload.dev===devId){$('waitModal').hidden=true;lastReq=null;toast(payload.why||'The admin said no')}});
  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();peers=Object.values(st).map(a=>a[0]).filter(Boolean);renderOnline()});
  ch.subscribe(async status=>{if(status==='SUBSCRIBED'){setNet('ok','Online · '+code);track();refetch()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){if(room)setNet('wait','Reconnecting…')}});
  applying=true;renderSetup();render();applying=false;renderOnline();
- if(create)askNames();else if(!meOk()&&!isHost())askWho()
+ if(create||(!meOk()&&!isHost()))askId()
 }
 function track(){try{if(ch)ch.track({host:isHost(),dev:devId})}catch(e){}}
 async function refetch(){if(!room||!sb)return;try{const{data,error}=await sb.rpc('room_get',{p_code:room.code});if(!error&&data)apply(data,'db')}catch(e){}}
 function leave(){if(ch){try{sb.removeChannel(ch)}catch(e){}}ch=null;room=null;peers=[];ON.code='';save('ccd-online',ON);setNet('off','Not connected');renderSetup();renderClock();renderOnline()}
-let nmTmp=null;
-function askNames(){nmTmp={n:S.n,names:S.names.slice(),colors:S.colors.slice()};nmTmp.names=nmTmp.names.map((n,i)=>/^Player \d$/.test(n)?'':n);$('nmN').value=nmTmp.n;drawNames();$('namesModal').hidden=false}
-function drawNames(){$('nmRows').innerHTML=[...Array(nmTmp.n).keys()].map(i=>`<div class="prow"><b>${i+1}</b><input type="text" maxlength="16" placeholder="Player ${i+1}" value="${esc(nmTmp.names[i]||'')}" data-i="${i}" aria-label="Name of player ${i+1}"><div class="sw">${COLORS.map(c=>`<button type="button" data-i="${i}" data-c="${c}" class="${nmTmp.colors[i]===c?'on':''}" style="background:${c}" aria-label="Colour for player ${i+1}"></button>`).join('')}</div></div>`).join('')}
-$('nmN').onchange=e=>{nmTmp.n=+e.target.value;drawNames()};
-$('nmRows').addEventListener('input',e=>{if(e.target.dataset.i!=null)nmTmp.names[+e.target.dataset.i]=e.target.value});
-$('nmRows').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const i=+b.dataset.i,c=b.dataset.c;const j=nmTmp.colors.indexOf(c);if(j>=0&&j!==i&&j<nmTmp.n)nmTmp.colors[j]=nmTmp.colors[i];nmTmp.colors[i]=c;drawNames()});
-$('nmGo').onclick=()=>{const names=[...Array(6).keys()].map(i=>(nmTmp.names[i]||'').trim()||('Player '+(i+1)));
- const used=names.slice(0,nmTmp.n).map(n=>n.toLowerCase());if(new Set(used).size<used.length)return toast('Two players have the same name');
- S.n=nmTmp.n;S.names=names;S.colors=nmTmp.colors;if(G.cur>=S.n)G.cur=0;save('ccd-set',S);$('namesModal').hidden=true;renderSetup();render();sync();askWho()};
-function askWho(){const host=isHost();const seats=room?room.seats:EMPTY6();
- $('whoT').textContent=host?'You are the admin. Which player are you?':'Which player are you?';
- $('whoSub').textContent=host?'Pick your own name. If you are not playing, choose "Only banker".':'The admin will get a message and must allow it. Nobody can take a name that another phone already has.';
- $('whoList').innerHTML=S.names.slice(0,S.n).map((n,i)=>{const d=seats[i],mine=d===devId,taken=d&&!mine;return `<button data-me="${i}"${taken&&!host?' disabled':''}><span class="dot" style="background:${S.colors[i]}"></span>${esc(n)}${mine?' <small class="mute">(this phone)</small>':taken?' <small class="mute">(taken)</small>':''}</button>`}).join('')
-  +(host?`<button data-me="-2"><span class="dot" style="background:#ffd23f"></span>Only banker (not playing)</button>`:`<button data-me="-1"><span class="dot" style="background:transparent"></span>Just watching</button>`);$('whoModal').hidden=false}
-function setSeat(i,dev){room.seats=room.seats.map(d=>d===dev?null:d);if(i>=0)room.seats[i]=dev;track();sync();renderOnline();renderClock();renderScore();setNet(netState,$('onState').textContent)}
-let reqQ=[];
-function seatRequest(r){if(!(r.seat>=0&&r.seat<S.n))return;if(room.seats[r.seat]===r.dev)return;reqQ=reqQ.filter(q=>q.dev!==r.dev);reqQ.push(r);showReq()}
-function showReq(){const r=reqQ[0];if(!r){$('reqModal').hidden=true;return}const taken=room.seats[r.seat];
- $('reqText').innerHTML=`A phone wants to play as <b style="color:inherit">${esc(S.names[r.seat])}</b>.${taken?' <br><span class="red2">Another phone already has this name. Allowing will move it to the new phone.</span>':''}<br>Only allow it if ${esc(S.names[r.seat])} is really using that phone.`;
- $('reqDot').style.background=S.colors[r.seat];$('reqModal').hidden=false;beep(880,.12,'triangle');buzz([80,40,80])}
-$('whoList').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b||b.disabled)return;const i=+b.dataset.me;$('whoModal').hidden=true;
- if(!room){return}
- if(isHost()){setSeat(i,devId);toast(i>=0?'You are '+S.names[i]+' and the admin':'You are the banker and admin');return}
- if(i<0){toast('Watching only');return}
- try{ch.send({type:'broadcast',event:'req',payload:{dev:devId,seat:i}})}catch(err){}
- $('waitName').textContent=S.names[i];$('waitModal').hidden=false;pendingSeat=i});
-let pendingSeat=-1;
-$('waitAgain').onclick=()=>{if(pendingSeat>=0){try{ch.send({type:'broadcast',event:'req',payload:{dev:devId,seat:pendingSeat}})}catch(err){}toast('Asked again')}};
-$('waitCancel').onclick=()=>{$('waitModal').hidden=true;pendingSeat=-1;askWho()};
-$('reqAllow').onclick=()=>{const r=reqQ.shift();if(r){setSeat(r.seat,r.dev);toast(S.names[r.seat]+' joined')}showReq()};
+const usedColors=()=>S.colors.slice(0,S.n);
+const freeColor=()=>COLORS.find(c=>!usedColors().includes(c))||COLORS[0];
+let idColor=null,lastReq=null;
+function askId(){const host=isHost();const mine=myIdx();
+ $('idT').textContent=host?'You are the admin':'Join the game';
+ $('idSub').textContent=host?'Type your name and pick your colour. If you only run the bank, tick the box below.':'Type your name. The admin will let you in and give you a colour.';
+ $('idName').value=mine>=0?S.names[mine]:load('ccd-myname','');$('idName').disabled=false;$('idBanker').checked=host&&mine<0&&S.n>0;
+ $('idBankerRow').hidden=!host;$('idColWrap').hidden=!host;$('idWatch').hidden=host;
+ idColor=mine>=0?S.colors[mine]:(idColor&&!usedColors().includes(idColor)?idColor:freeColor());drawIdColors();$('idModal').hidden=false;setTimeout(()=>{try{$('idName').focus()}catch(e){}},60)}
+function drawIdColors(){const mine=myIdx();$('idColors').innerHTML=COLORS.map(c=>{const taken=usedColors().includes(c)&&S.colors[mine]!==c;return `<button type="button" data-c="${c}" class="${c===idColor?'on':''}" style="background:${c}"${taken?' disabled':''} aria-label="Colour"></button>`}).join('')}
+$('idColors').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b&&!b.disabled){idColor=b.dataset.c;drawIdColors()}});
+$('idBanker').onchange=e=>{$('idColWrap').hidden=e.target.checked;$('idName').disabled=e.target.checked};
+function addPlayer(name,color,dev){const i=S.n;S.names[i]=name;S.colors[i]=color;room.seats[i]=dev;S.n=i+1;return i}
+function removePlayer(i){S.names.splice(i,1);S.names.push('Player '+(S.names.length+1));S.colors.splice(i,1);S.colors.push(freeColor());room.seats.splice(i,1);room.seats.push(null);S.n=Math.max(0,S.n-1);if(G.cur>=S.n)G.cur=0}
+function sameName(a,b){return (a||'').trim().toLowerCase()===(b||'').trim().toLowerCase()}
+function afterSeats(){save('ccd-set',S);track();renderSetup();render();renderOnline();setNet(netState,$('onState').textContent)}
+$('idGo').onclick=()=>{if(!room)return;const host=isHost();const banker=host&&$('idBanker').checked;const name=$('idName').value.trim().slice(0,16);const mine=myIdx();
+ if(!banker&&!name)return toast('Type your name');
+ if(!banker&&[...Array(S.n).keys()].some(i=>i!==mine&&sameName(S.names[i],name)&&room.seats[i]))return toast('Someone in this room already uses that name');
+ if(name)save('ccd-myname',name);$('idModal').hidden=true;
+ if(host){
+  if(banker){if(mine>=0){if(G.started)return toast('The game has started. You stay a player.');removePlayer(mine)}afterSeats();toast('You are the banker and admin');return}
+  if(mine>=0){S.names[mine]=name;S.colors[mine]=idColor}else{if(G.started)return toast('The game has already started');if(S.n>=6)return toast('The room is full (6 players)');addPlayer(name,idColor,devId)}
+  afterSeats();toast('You are '+name+' and the admin');return}
+ lastReq={dev:devId,name};try{ch.send({type:'broadcast',event:'req',payload:lastReq})}catch(err){}
+ $('waitName').textContent=name;$('waitModal').hidden=false};
+$('idWatch').onclick=()=>{$('idModal').hidden=true;toast('Watching only. Tap "Join as a player" in the Phones tab any time.')};
+let reqQ=[],reqColor=null;
+function seatRequest(r){if(!r||!r.dev||!r.name)return;if(room.seats.includes(r.dev))return;r.name=String(r.name).trim().slice(0,16);if(!r.name)return;reqQ=reqQ.filter(q=>q.dev!==r.dev);reqQ.push(r);showReq()}
+function reqPlan(r){const back=[...Array(S.n).keys()].find(i=>!room.seats[i]&&sameName(S.names[i],r.name));
+ if(back!=null)return{back,ok:true,msg:`<b>${esc(r.name)}</b> wants to come back to the game.`};
+ if([...Array(S.n).keys()].some(i=>sameName(S.names[i],r.name)))return{ok:false,msg:`<b>${esc(r.name)}</b> wants to join, but another phone already uses this name. Reject, and ask them to use a different name.`};
+ if(G.started)return{ok:false,msg:`<b>${esc(r.name)}</b> wants to join, but the game has already started. Start a new game to add players.`};
+ if(S.n>=6)return{ok:false,msg:`<b>${esc(r.name)}</b> wants to join, but the room is full (6 players).`};
+ return{ok:true,msg:`<b>${esc(r.name)}</b> wants to join the game.<br>Only allow people you know.`}}
+function showReq(){const r=reqQ[0];if(!r){$('reqModal').hidden=true;return}const plan=reqPlan(r);
+ $('reqText').innerHTML=plan.msg;$('reqAllow').disabled=!plan.ok;
+ const pick=plan.back==null&&plan.ok;$('reqColWrap').hidden=!pick;reqColor=pick?freeColor():null;
+ const draw=()=>{$('reqColors').innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" class="${c===reqColor?'on':''}" style="background:${c}"${usedColors().includes(c)?' disabled':''} aria-label="Colour"></button>`).join('');$('reqDot').style.background=plan.back!=null?S.colors[plan.back]:(reqColor||'#ccc')};
+ draw();$('reqColors').onclick=e=>{const b=e.target.closest('button[data-c]');if(b&&!b.disabled){reqColor=b.dataset.c;draw()}};
+ $('reqModal').hidden=false;beep(880,.12,'triangle');buzz([80,40,80])}
+$('waitAgain').onclick=()=>{if(lastReq){try{ch.send({type:'broadcast',event:'req',payload:lastReq})}catch(err){}toast('Asked again')}};
+$('waitCancel').onclick=()=>{$('waitModal').hidden=true;lastReq=null;askId()};
+$('reqAllow').onclick=()=>{const r=reqQ.shift();if(r){const plan=reqPlan(r);if(plan.ok){if(plan.back!=null)room.seats[plan.back]=r.dev;else addPlayer(r.name,reqColor||freeColor(),r.dev);afterSeats();toast(r.name+' joined')}}showReq()};
 $('reqDeny').onclick=()=>{const r=reqQ.shift();if(r){try{ch.send({type:'broadcast',event:'deny',payload:{dev:r.dev}})}catch(err){}}showReq()};
 const invite=()=>location.href.split('#')[0]+'#join='+room.code+(BUILT?'':'&u='+encodeURIComponent(ON.url.trim())+'&k='+encodeURIComponent(ON.key.trim()));
 const SQL=`-- Settle & Roll: secure rooms (safe to run again)
@@ -1159,12 +1178,12 @@ async function renderOnline(){
   ${BUILT?'':GUIDE+'<div class="opt" style="margin-top:8px"><button class="btn" data-a="keys">Change Supabase keys</button></div>'}`;return}
  const host=isHost();const fileWarn=location.protocol==='file:'?'<p class="hostnote">Invite links work only when the app is online (for example on Netlify). Friends can still type the room code and keys.</p>':'';
  const online=new Set(peers.map(p=>p.dev));const adminOn=online.has(room.host);
- const plist=S.names.slice(0,S.n).map((n,i)=>{const d=room.seats[i];const st=!d?'<span class="mute">no phone yet</span>':d===devId?'<span class="mute">this phone</span>':online.has(d)?'<span class="ok2">connected</span>':'<span class="mute">offline</span>';
-  return `<div class="peer"><span class="dot" style="background:${S.colors[i]}"></span><b>${esc(n)}</b>${d===room.host?' <span class="mute">(admin)</span>':''} · ${st}${host&&d&&d!==devId?`<button class="mini" data-admin="${i}">Make admin</button><button class="mini" data-free="${i}">Remove</button>`:''}</div>`}).join('')
+ const plist=(S.n?'':'<p class="mute">No players yet. Share the code or QR so friends can join.</p>')+S.names.slice(0,S.n).map((n,i)=>{const d=room.seats[i];const st=!d?'<span class="mute">left the room</span>':d===devId?'<span class="mute">this phone</span>':online.has(d)?'<span class="ok2">connected</span>':'<span class="mute">offline</span>';
+  return `<div class="peer">${host?`<button class="dotb" data-col="${i}" style="background:${S.colors[i]}" aria-label="Change colour of ${esc(n)}"></button>`:`<span class="dot" style="background:${S.colors[i]}"></span>`}<b>${esc(n)}</b>${d&&d===room.host?' <span class="mute">(admin)</span>':''} · ${st}${host&&d!==devId?`${d?`<button class="mini" data-admin="${i}">Make admin</button>`:''}<button class="mini" data-free="${i}">Remove</button>`:''}</div>`}).join('')
   +(room.seats.includes(room.host)?'':`<div class="peer"><span class="dot" style="background:#ffd23f"></span><b>Banker</b> <span class="mute">(admin, not playing)</span> · ${adminOn?'<span class="ok2">connected</span>':'<span class="mute">offline</span>'}</div>`)
   +`<p class="mute" style="font-size:14px;margin:8px 0 0">${peers.length} phone${peers.length===1?'':'s'} connected${peers.length>room.seats.filter(Boolean).length+(room.seats.includes(room.host)?0:1)?' (some are watching)':''}.</p>`;
  b.innerHTML=`${fileWarn}<div class="ongrid"><div><div class="mute">Room code</div><div class="code">${esc(room.code)}</div><div class="qr" id="qr"><span class="mute">QR code…</span></div><div class="link" id="lnk"></div><div class="opt" style="margin-top:8px"><button class="btn y" data-a="copy">Copy invite link</button></div></div>
-  <div><h3>This phone is</h3><div class="opt"><button class="btn" data-a="who">${meOk()?esc(S.names[myIdx()]):host?'Banker (not playing)':'Choose player'}</button>${host?'<span class="mute">You are the admin</span>':''}</div>
+  <div><h3>This phone is</h3><div class="opt"><button class="btn" data-a="who">${meOk()?esc(S.names[myIdx()]):host?'Banker (not playing)':'Join as a player'}</button>${host?'<span class="mute">You are the admin</span>':''}</div>
   <h3 style="margin-top:16px">Players and phones</h3>${plist}
   <div class="opt" style="margin-top:14px"><button class="btn p" data-a="leave">Leave room</button></div></div></div>`;
  const link=invite();$('lnk').textContent=link;
@@ -1178,12 +1197,15 @@ $('onBody').addEventListener('click',async e=>{const b=e.target.closest('button[
  else if(a==='create'){b.disabled=true;await joinRoom(newCode(),true);b.disabled=false}
  else if(a==='join'){await joinRoom($('jCode').value,false)}
  else if(a==='copy'){try{await navigator.clipboard.writeText(invite());toast('Invite link copied — send it on WhatsApp')}catch(err){toast('Press and hold the link to copy it')}}
- else if(a==='who'){if(meOk()&&!isHost())return toast('Ask the admin to remove you first');askWho()}
+ else if(a==='who'){if(meOk()&&!isHost())return toast('Ask the admin if you want to change your name or colour');askId()}
  else if(a==='leave')leave();
 
 });
 $('onBody').addEventListener('click',e=>{const ba=e.target.closest('button[data-admin]');if(ba&&isHost()){const i=+ba.dataset.admin;const d=room.seats[i];if(!d)return;if(ba.dataset.ok!=='1'){ba.dataset.ok='1';ba.textContent='Tap again';setTimeout(()=>{ba.dataset.ok='';ba.textContent='Make admin'},3000);return}G.ver=(G.ver||0)+1;room.host=d;saveNow();track();renderSetup();renderOnline();renderClock();toast(S.names[i]+' is the admin now');return}
- const b=e.target.closest('button[data-free]');if(!b||!isHost())return;const i=+b.dataset.free;room.seats[i]=null;track();sync();renderOnline();toast(S.names[i]+' is free now')});
+ const bc=e.target.closest('button[data-col]');if(bc&&isHost()){const i=+bc.dataset.col;const free=COLORS.filter(c=>!usedColors().includes(c));if(!free.length)return toast('No free colours');const k=COLORS.indexOf(S.colors[i]);const nx=COLORS.slice(k+1).concat(COLORS.slice(0,k)).find(c=>free.includes(c));S.colors[i]=nx;afterSeats();sync();return}
+ const b=e.target.closest('button[data-free]');if(!b||!isHost())return;const i=+b.dataset.free;const nm=S.names[i];
+ if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again';setTimeout(()=>{b.dataset.ok='';b.textContent='Remove'},3000);return}
+ if(G.started){room.seats[i]=null;toast(nm+' was removed. They can come back with the same name.')}else{removePlayer(i);toast(nm+' was removed')}afterSeats();sync()});
 $('onBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jCode'){e.preventDefault();joinRoom(e.target.value,false)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refetch()});
 setInterval(()=>{if(room&&!document.hidden)refetch()},15000);
