@@ -104,7 +104,7 @@ function render() {
   drawBoard();
   renderEdit();
   renderClock();
-  save('ccd-game', G);
+  storeG();
   sync();
 }
 function renderStart() {
@@ -181,8 +181,10 @@ function renderSetup() {
         `<div class="prow"><b>${i + 1}</b><input type="text" maxlength="16" value="${esc(n)}" data-i="${i}" aria-label="Name of player ${i + 1}"><div class="sw">${COLORS.map(c => `<button data-i="${i}" data-c="${c}" class="${S.colors[i] === c ? 'on' : ''}" style="background:${c}" aria-label="Colour ${c} for player ${i + 1}"></button>`).join('')}</div></div>`,
     )
     .join('');
-  $('playersSec').hidden = !!room;
-  $('playersOnline').hidden = !room;
+  $('playersSec').hidden = APPMODE === 'online';
+  $('playersOnline').hidden = APPMODE !== 'online';
+  $('rulesSec').hidden = APPMODE === 'online' && !room;
+  $('newGame').hidden = APPMODE === 'online' && !room;
   const lockS = !can('host');
   document.querySelectorAll('.setup input,.setup select,.setup button').forEach(el => {
     if (!['snd', 'awake', 'vib', 'ann', 'install'].includes(el.id)) el.disabled = lockS;
@@ -190,6 +192,6 @@ function renderSetup() {
   $('hostNote').hidden = !lockS;
 }
 const saveS = () => {
-  save('ccd-set', S);
+  storeS();
   sync();
 };

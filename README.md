@@ -20,7 +20,7 @@ css/
   overlays.css        "Your turn" and winner screens
 js/                   Loaded in this order (see bottom of index.html)
   util.js             $, escaping, localStorage helpers, colours
-  state.js            Settings (S) and game state (G)
+  state.js            App mode, settings (S) and game state (G) — saved separately per mode
   sound.js            Sounds, vibration, keep screen awake
   dice.js             Dice, balanced dice deck, rolling
   turns.js            Scenarios, turn order, setup placement
@@ -32,14 +32,23 @@ js/                   Loaded in this order (see bottom of index.html)
   board.js            Board generator, pieces, placement rules
   share.js            Final picture and award cards
   online.js           Online rooms: create, join, admin approval, sync
-  main.js             Clock tick, tab navigation (#play, #scores …), start-up
+  main.js             Clock tick, modes & main menu, tab navigation (#play, #room …), start-up
 vendor/               Supabase and QR-code libraries (kept locally for offline use)
 docs/supabase.sql     Database setup — run once in Supabase SQL Editor
 ```
 
+## Two modes
+
+Chosen from the **Main menu** (Menu button at the top). Each mode keeps its own saved game.
+
+| Mode | Who uses it | Tabs |
+|---|---|---|
+| One phone | Everyone shares one phone; names are typed in Setup; works offline | Play, Scores, Board, History, Setup |
+| Online room | Everyone uses their own phone; players join with their own name and the admin lets them in | Room, History, Setup — plus Play, Scores, Board once you are inside a room |
+
 ## Navigation
 
-Each tab has its own address: `#play`, `#scores`, `#board`, `#phones`, `#history`, `#setup`.
+Each tab has its own address: `#play`, `#scores`, `#board`, `#room`, `#history`, `#setup`.
 The phone's Back button moves between tabs, and links like `…/#board` open that tab directly.
 Invite links use `#join=ROOMCODE`.
 

@@ -26,17 +26,31 @@ const tick = setInterval(() => {
     G.turnUp = (G.turnUp || 0) + dt;
   }
   renderClock();
-  if (Math.random() < 0.1) save('ccd-game', G);
+  if (Math.random() < 0.1) storeG();
 }, 250);
 
 /* ---------- navigation ----------
  * Each tab has its own address (#play, #scores, …) so the Back button,
  * bookmarks and shared links open the right screen.
+ * Which tabs exist depends on the mode:
+ *   one phone            → Play, Scores, Board, History, Setup
+ *   online, not in room  → Room, History, Setup
+ *   online, in a room    → Play, Scores, Board, Room, History, Setup
  */
-const TABS = ['play', 'scores', 'board', 'phones', 'history', 'setup'];
+const TABS = ['play', 'scores', 'board', 'room', 'history', 'setup'];
+
+function allowedTabs() {
+  if (APPMODE === 'online') return room ? TABS.slice() : ['room', 'history', 'setup'];
+  return ['play', 'scores', 'board', 'history', 'setup'];
+}
+
+function currentTab() {
+  return load('ccd-tab', 'play');
+}
 
 function showTab(tab, fromHistory) {
-  if (!TABS.includes(tab)) tab = 'play';
+  const ok = allowedTabs();
+  if (!ok.includes(tab)) tab = ok[0];
   document.querySelectorAll('[data-tab-of]').forEach(el => {
     el.hidden = !el.dataset.tabOf.split(' ').includes(tab);
   });
@@ -47,15 +61,28 @@ function showTab(tab, fromHistory) {
     else a.removeAttribute('aria-current');
   });
   save('ccd-tab', tab);
-  if (!fromHistory && location.hash !== '#' + tab) {
+  if (location.hash !== '#' + tab && !location.hash.startsWith('#join=')) {
     try {
-      history.pushState(null, '', '#' + tab);
+      if (fromHistory) history.replaceState(null, '', '#' + tab);
+      else history.pushState(null, '', '#' + tab);
     } catch (e) {
       /* file:// or sandbox */
     }
   }
   window.scrollTo(0, 0);
   if (tab === 'board') drawBoard();
+}
+
+/* Show only the tabs that make sense right now, and move away from a hidden one. */
+function updateTabs() {
+  const ok = allowedTabs();
+  document.querySelectorAll('#tabs a').forEach(a => (a.hidden = !ok.includes(a.dataset.tab)));
+  $('tabs').style.gridTemplateColumns = `repeat(${ok.length}, minmax(0, 1fr))`;
+  const chip = $('modeChip');
+  chip.hidden = APPMODE === 'online' && !!room;
+  chip.textContent = APPMODE === 'online' ? 'Online · not in a room' : 'One phone';
+  if (!ok.includes(currentTab())) showTab(ok[0], true);
+  else showTab(currentTab(), true);
 }
 
 $('tabs').addEventListener('click', e => {
@@ -69,49 +96,77 @@ window.addEventListener('popstate', () => {
   if (TABS.includes(tab)) showTab(tab, true);
 });
 
-/* ---------- start card & welcome ---------- */
+/* ---------- modes & main menu ---------- */
+function setMode(mode) {
+  if (mode === APPMODE) return;
+  if (APPMODE === 'online' && room) leave();
+  storeS();
+  storeG();
+  APPMODE = mode;
+  save('ccd-appmode', mode);
+  loadState();
+  paused = false;
+  $('dice').innerHTML = '';
+  $('banner').classList.remove('show');
+  $('seven').hidden = true;
+  renderSetup();
+  render();
+  renderOnline();
+  updateTabs();
+}
+
+function openMenu() {
+  document.querySelectorAll('.modeCard').forEach(c => c.classList.toggle('on', c.dataset.mode === APPMODE));
+  $('menuClose').hidden = !APPMODE;
+  $('welcome').hidden = false;
+}
+
+$('welcome').addEventListener('click', e => {
+  const card = e.target.closest('.modeCard');
+  if (!card) return;
+  const mode = card.dataset.mode;
+  if (APPMODE === 'online' && room && mode === 'local' && card.dataset.ok !== '1') {
+    card.dataset.ok = '1';
+    toast('This will leave your online room. Tap "One phone" again to switch.');
+    setTimeout(() => (card.dataset.ok = ''), 3000);
+    return;
+  }
+  save('ccd-welcomed', true);
+  setMode(mode);
+  $('welcome').hidden = true;
+  showTab(mode === 'online' ? (room ? 'play' : 'room') : 'play');
+});
+$('menuClose').onclick = () => ($('welcome').hidden = true);
+$('menuBtn').onclick = openMenu;
+$('aboutBtn').onclick = openMenu;
+$('modeChip').onclick = openMenu;
+
+/* ---------- start card ---------- */
 $('startBtn').onclick = startGame;
 $('editPlayers').onclick = () => showTab('setup');
-$('aboutBtn').onclick = () => {
-  $('welcome').hidden = false;
-};
-$('welcome').addEventListener('click', async e => {
-  const b = e.target.closest('button[data-go]');
-  if (!b) return;
-  save('ccd-welcomed', true);
-  $('welcome').hidden = true;
-  const g = b.dataset.go;
-  if (g === 'play') showTab('play');
-  else {
-    showTab('phones');
-    await renderOnline();
-    if (g === 'create') {
-      const c = document.querySelector('[data-a=create]');
-      if (c) c.click();
-      else toast('First connect Supabase (see the guide)');
-    } else {
-      const j = $('jCode');
-      if (j) j.focus();
-      else toast('First connect Supabase (see the guide)');
-    }
-  }
-});
 
 /* ---------- app start ---------- */
 (function init() {
+  const joining = location.hash.startsWith('#join=');
+  if (joining && APPMODE !== 'online') {
+    APPMODE = 'online';
+    save('ccd-appmode', 'online');
+    save('ccd-welcomed', true);
+    loadState();
+  }
   const fromLink = location.hash.slice(1);
-  const first = TABS.includes(fromLink) ? fromLink : load('ccd-tab', 'play');
-  showTab(first, true);
-  if (!TABS.includes(fromLink) && !location.hash.startsWith('#join=')) {
+  updateTabs();
+  if (TABS.includes(fromLink)) showTab(fromLink, true);
+  if (!joining) {
     try {
-      history.replaceState(null, '', '#' + first);
+      history.replaceState(null, '', '#' + currentTab());
     } catch (e) {
       /* ignore */
     }
   }
-  if (!load('ccd-welcomed', false) && !location.hash.startsWith('#join=')) $('welcome').hidden = false;
+  if (!APPMODE) openMenu();
   renderSetup();
   render();
   renderHistory();
-  startOnline();
+  if (APPMODE === 'online') startOnline();
 })();

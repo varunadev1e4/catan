@@ -59,7 +59,7 @@ function deny(kind) {
     kind === 'turn'
       ? meOk()
         ? `Wait — it is ${S.names[G.cur]}'s turn`
-        : 'First choose who you are (Play on many phones)'
+        : 'First join the room as a player (Room tab)'
       : kind === 'score'
         ? 'Only the admin can change scores'
         : 'Only the admin can do this',
@@ -176,7 +176,7 @@ function apply(data, from, force) {
   SHARED.forEach(k => {
     if (data.S && data.S[k] != null) S[k] = data.S[k];
   });
-  save('ccd-set', S);
+  storeS();
   const oldMe = myIdx(),
     oldHost = isHost();
   if (data.host) room.host = data.host;
@@ -310,7 +310,7 @@ async function joinRoom(code, create) {
       S.n = 0;
       S.names = DEF.slice();
       S.colors = COLORS.slice(0, 6);
-      save('ccd-set', S);
+      storeS();
       G = fresh();
       paused = false;
       G.ver = (G.ver || 0) + 1;
@@ -347,6 +347,7 @@ async function joinRoom(code, create) {
     return;
   }
   ON.code = code;
+  updateTabs();
   save('ccd-online', ON);
   if (ch) {
     try {
@@ -412,6 +413,7 @@ function leave() {
   ch = null;
   room = null;
   peers = [];
+  updateTabs();
   ON.code = '';
   save('ccd-online', ON);
   setNet('off', 'Not connected');
@@ -485,7 +487,7 @@ function sameName(a, b) {
   return (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
 }
 function afterSeats() {
-  save('ccd-set', S);
+  storeS();
   track();
   renderSetup();
   render();
@@ -895,10 +897,10 @@ function startOnline() {
       save('ccd-online', ON);
     }
     try {
-      history.replaceState(null, '', location.href.split('#')[0] + '#phones');
+      history.replaceState(null, '', location.href.split('#')[0] + '#room');
     } catch (e) {}
     if (code) {
-      showTab('phones');
+      showTab('room');
       joinRoom(code, false);
       return;
     }

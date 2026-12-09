@@ -55,6 +55,8 @@
           <h1>Settle &amp; Roll</h1>
         </div>
         <div class="hb">
+          <button class="clock menuBtn" id="menuBtn" aria-label="Main menu">Menu</button>
+          <span class="clock" id="modeChip" hidden></span>
           <span class="clock" id="netChip" hidden></span><span class="clock" id="gameTime">Game 0:00</span
           ><span class="clock" id="roundNo">Round 1</span>
         </div>
@@ -141,9 +143,9 @@
     </main>
 
     <section class="wrap lower">
-      <div class="panel full" id="online" data-tab-of="phones">
+      <div class="panel full" id="online" data-tab-of="room">
         <div class="onh">
-          <h2 style="margin: 0">Play on many phones</h2>
+          <h2 style="margin: 0">Online room</h2>
           <span class="stat" id="onState">Not connected</span>
         </div>
         <div id="onBody"></div>
@@ -281,46 +283,48 @@
           <div id="prows" class="setup"></div>
         </div>
         <p class="hostnote" id="playersOnline" hidden style="margin-top: 12px">
-          In an online room, players join with their own name. The admin lets them in and gives colours in the
-          <b>Phones</b> tab.
+          In online mode, players join a room with their own name. The admin lets them in and gives colours in
+          the <b>Room</b> tab.
         </p>
-        <h3 class="sec">Game rules</h3>
-        <div class="opt">
-          <label for="scen"><b>Game</b></label
-          ><select id="scen"></select>
+        <div id="rulesSec">
+          <h3 class="sec">Game rules</h3>
+          <div class="opt">
+            <label for="scen"><b>Game</b></label
+            ><select id="scen"></select>
+          </div>
+          <div class="opt">
+            <label for="tgt"><b>Points to win</b></label
+            ><select id="tgt">
+              <option>10</option>
+              <option>11</option>
+              <option>12</option>
+              <option>13</option>
+              <option>14</option>
+              <option>15</option>
+            </select>
+            <label for="tSec"><b>Turn time</b></label
+            ><select id="tSec">
+              <option value="0">No limit</option>
+              <option value="45">45 sec</option>
+              <option value="60">1 min</option>
+              <option value="90">1 min 30</option>
+              <option value="120">2 min</option>
+              <option value="180">3 min</option>
+              <option value="300">5 min</option>
+            </select>
+          </div>
+          <div class="opt">
+            <label for="mode"><b>Dice</b></label
+            ><select id="mode">
+              <option value="random">Normal random dice</option>
+              <option value="balanced">Balanced dice (36-card deck, fairer)</option>
+            </select>
+          </div>
+          <label class="opt"
+            ><input type="checkbox" id="evt" /> Cities &amp; Knights event die + barbarian ship</label
+          >
+          <label class="opt"><input type="checkbox" id="sbp" /> Special build phase (5–6 player rule)</label>
         </div>
-        <div class="opt">
-          <label for="tgt"><b>Points to win</b></label
-          ><select id="tgt">
-            <option>10</option>
-            <option>11</option>
-            <option>12</option>
-            <option>13</option>
-            <option>14</option>
-            <option>15</option>
-          </select>
-          <label for="tSec"><b>Turn time</b></label
-          ><select id="tSec">
-            <option value="0">No limit</option>
-            <option value="45">45 sec</option>
-            <option value="60">1 min</option>
-            <option value="90">1 min 30</option>
-            <option value="120">2 min</option>
-            <option value="180">3 min</option>
-            <option value="300">5 min</option>
-          </select>
-        </div>
-        <div class="opt">
-          <label for="mode"><b>Dice</b></label
-          ><select id="mode">
-            <option value="random">Normal random dice</option>
-            <option value="balanced">Balanced dice (36-card deck, fairer)</option>
-          </select>
-        </div>
-        <label class="opt"
-          ><input type="checkbox" id="evt" /> Cities &amp; Knights event die + barbarian ship</label
-        >
-        <label class="opt"><input type="checkbox" id="sbp" /> Special build phase (5–6 player rule)</label>
         <h3 class="sec">This phone</h3>
         <label class="opt"><input type="checkbox" id="snd" /> Sounds</label>
         <label class="opt"
@@ -336,7 +340,7 @@
         <h3 class="sec">More</h3>
         <div class="opt">
           <button class="btn p" id="newGame">New game</button
-          ><button class="btn" id="aboutBtn">About Settle &amp; Roll</button>
+          ><button class="btn" id="aboutBtn">Main menu</button>
         </div>
         <p class="disc" style="margin: 0">
           Settle &amp; Roll is an unofficial fan-made tool, not affiliated with or endorsed by CATAN GmbH.
@@ -366,11 +370,12 @@
           <circle cx="12" cy="12" r="2.6" /></svg
         ><span>Board</span></a
       >
-      <a href="#phones" data-tab="phones"
+      <a href="#room" data-tab="room"
         ><svg viewBox="0 0 24 24">
-          <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
-          <path d="M10.5 18.5h3" /></svg
-        ><span>Phones</span><i class="live" id="liveDot" hidden></i
+          <path d="M3.5 11 12 4l8.5 7" />
+          <path d="M5.5 9.5V20h13V9.5" />
+          <path d="M10 20v-5.5h4V20" /></svg
+        ><span>Room</span><i class="live" id="liveDot" hidden></i
       ></a>
       <a href="#history" data-tab="history"
         ><svg viewBox="0 0 24 24">
@@ -460,28 +465,47 @@
             <p style="margin: 2px 0 0">Free dice, timer and score keeper for your Catan® game nights.</p>
           </div>
         </div>
+        <p class="mmQ">How do you want to play?</p>
+        <div class="modes">
+          <button class="modeCard" data-mode="local">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="15" y="5" width="18" height="38" rx="4" />
+              <path d="M21 37h6" />
+              <circle cx="9" cy="24" r="4" />
+              <circle cx="39" cy="24" r="4" />
+            </svg>
+            <span
+              ><b>One phone</b
+              ><small
+                >Everyone shares this phone and passes it around the table. Works without internet.</small
+              ></span
+            >
+            <em class="cur">Current</em>
+          </button>
+          <button class="modeCard" data-mode="online">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="4" y="12" width="13" height="26" rx="3" />
+              <rect x="31" y="12" width="13" height="26" rx="3" />
+              <rect x="17.5" y="6" width="13" height="26" rx="3" />
+              <path d="M10 33h1M37 33h1M24 27h1" />
+            </svg>
+            <span
+              ><b>Online room</b
+              ><small>Everyone uses their own phone. Create a room or join a friend's room.</small></span
+            >
+            <em class="cur">Current</em>
+          </button>
+        </div>
         <div class="wGrid">
           <div class="wf">
-            <b>Dice &amp; turn timer</b
-            ><span>Big cartoon dice, a countdown for each turn, robber alerts and fair-dice stats.</span>
+            <b>Dice &amp; timer</b><span>Cartoon dice, turn countdown, robber alerts.</span>
           </div>
-          <div class="wf">
-            <b>Everyone's phone</b
-            ><span>Create a room, friends scan a QR code and play on their own phones.</span>
-          </div>
-          <div class="wf">
-            <b>Fair boards</b
-            ><span>Random boards for 3–4 and 5–6 players, plus Seafarers-style islands.</span>
-          </div>
-          <div class="wf">
-            <b>Scores &amp; awards</b
-            ><span>Points add up by themselves. Share the final board and fun award cards.</span>
-          </div>
+          <div class="wf"><b>Fair boards</b><span>3–4, 5–6 players and Seafarers islands.</span></div>
+          <div class="wf"><b>Scores &amp; awards</b><span>Points add up by themselves.</span></div>
+          <div class="wf"><b>Share</b><span>Final board picture and award cards.</span></div>
         </div>
-        <div class="wBtns">
-          <button class="btn y big" data-go="play">Play on this phone</button
-          ><button class="btn g big" data-go="create">Create an online room</button
-          ><button class="btn big" data-go="join">Join a room</button>
+        <div class="opt" style="justify-content: center">
+          <button class="btn" id="menuClose" hidden>Close</button>
         </div>
         <p class="disc">
           Settle &amp; Roll is an unofficial, fan-made helper. It is not affiliated with or endorsed by CATAN

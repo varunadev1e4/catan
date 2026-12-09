@@ -110,7 +110,7 @@ function saveGame() {
   G.winner = w;
   recordHistory(w);
   G.saved = true;
-  save('ccd-game', G);
+  storeG();
   drawAwards();
   $('savedMsg').textContent = 'Saved!';
   sync();

@@ -1,23 +1,36 @@
-/* Settle & Roll — Settings (S) and game state (G), saved on this phone */
+/* Settle & Roll — App mode, settings (S) and game state (G), saved on this phone
+ *
+ * The app has two modes and each keeps its own saved game:
+ *   'local'  – one phone shared by everyone (pass and play, works offline)
+ *   'online' – everyone uses their own phone inside a room
+ */
 'use strict';
 
-let S = load('ccd-set', {
+let APPMODE = load('ccd-appmode', null); // null until the player picks a mode
+const modeKey = base => (APPMODE === 'online' ? base + '-online' : base);
+
+/* Options that belong to this phone, not to a game (shared by both modes). */
+const DEVICE_KEYS = ['snd', 'vib', 'awake', 'ann'];
+
+const defaultSettings = () => ({
   n: 4,
   secs: 90,
   names: DEF.slice(),
   colors: COLORS.slice(0, 6),
-  mode: 'random',
+  mode: 'random', // dice: 'random' or 'balanced'
   evt: false,
   sbp: false,
-  snd: true,
   auto: false,
+  target: 10,
+  scen: 'base',
+  snd: true,
+  vib: true,
+  awake: true,
+  ann: true,
 });
-if (S.awake == null) S.awake = true;
-if (!S.target) S.target = 10;
-if (S.scen == null) S.scen = 'base';
-if (S.ann == null) S.ann = true;
-if (S.vib == null) S.vib = true;
-let G = load('ccd-game', null);
+
+let S;
+let G;
 const fresh = () => ({
   ver: (G && G.ver) || 0,
   started: false,
@@ -50,7 +63,30 @@ const fresh = () => ({
   first: 0,
   won: false,
 });
-if (!G) G = fresh();
-else G = { ...fresh(), ...G };
+
+/* Load the settings and game of the current mode. */
+function loadState() {
+  S = { ...defaultSettings(), ...load(modeKey('ccd-set'), {}) };
+  const device = load('ccd-device', {});
+  DEVICE_KEYS.forEach(k => {
+    if (device[k] != null) S[k] = device[k];
+  });
+  G = null;
+  const saved = load(modeKey('ccd-game'), null);
+  G = saved ? { ...fresh(), ...saved } : fresh();
+}
+
+function storeS() {
+  save(modeKey('ccd-set'), S);
+  const device = {};
+  DEVICE_KEYS.forEach(k => (device[k] = S[k]));
+  save('ccd-device', device);
+}
+
+function storeG() {
+  save(modeKey('ccd-game'), G);
+}
+
+loadState();
 let paused = load('ccd-paused', false),
   last = Date.now();
