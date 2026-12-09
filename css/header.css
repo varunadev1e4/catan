@@ -1,0 +1,48 @@
+/* Settle & Roll — Top header: logo, game clock chips */
+.hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 0 8px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+:root[data-theme='dark'] .logo,
+.dk .logo {
+  color: #fff;
+}
+.logo h1 {
+  font-size: clamp(30px, 5vw, 46px);
+  margin: 0;
+  -webkit-text-stroke: 0;
+}
+.logo svg {
+  width: 64px;
+  height: 52px;
+  flex: none;
+}
+.hb {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.clock {
+  font-family: Fredoka, sans-serif;
+  font-size: 18px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .logo {
+    color: #fff;
+  }
+}

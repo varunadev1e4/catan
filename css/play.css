@@ -1,0 +1,349 @@
+/* Settle & Roll — Play tab: turn timer, dice tray, players */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.9fr);
+  gap: 20px;
+  align-items: stretch;
+  margin: 10px auto 0;
+}
+.turn {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ring {
+  position: relative;
+  width: min(240px, 62vw);
+  aspect-ratio: 1;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ring .in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring .t {
+  font-family: Fredoka, sans-serif;
+  font-size: clamp(44px, 7vw, 62px);
+  line-height: 1;
+}
+.who {
+  font-family: Fredoka, sans-serif;
+  font-size: 26px;
+  padding: 4px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  color: var(--ink);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shake {
+  animation: shake 0.5s 3;
+}
+@keyframes shake {
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+.tray {
+  background: repeating-linear-gradient(90deg, #c98a4b 0 26px, #bf7f40 26px 52px);
+  border: 4px solid var(--ink);
+  border-radius: 30px;
+  box-shadow:
+    inset 0 0 0 10px rgba(0, 0, 0, 0.12),
+    0 8px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 16px;
+  min-height: 340px;
+  position: relative;
+}
+.dice {
+  display: flex;
+  gap: clamp(12px, 3vw, 26px);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.die {
+  width: clamp(84px, 14vw, 118px);
+  aspect-ratio: 1;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 7px 0 var(--ink);
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 14%;
+  gap: 4%;
+  position: relative;
+}
+.die i {
+  border-radius: 50%;
+  background: currentColor;
+  visibility: hidden;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+.die i.on {
+  visibility: visible;
+}
+.die.red {
+  background: #ff595e;
+  color: #fff;
+}
+.die.yel {
+  background: #ffd23f;
+  color: var(--ink);
+}
+.die.ev {
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10%;
+}
+.die.ev svg {
+  width: 100%;
+  height: 100%;
+}
+.roll .die {
+  animation: tumble 0.6s ease-out;
+}
+@keyframes tumble {
+  0% {
+    transform: translateY(-40px) rotate(-200deg) scale(0.7);
+  }
+  60% {
+    transform: translateY(8px) rotate(20deg) scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+.sum {
+  margin-top: 6px;
+  font-family: Fredoka, sans-serif;
+  font-size: clamp(48px, 8vw, 72px);
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--ink);
+}
+.sum.hot {
+  color: #ff595e;
+}
+.banner {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  background: #ff595e;
+  color: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 4px 16px;
+  font-family: Fredoka, sans-serif;
+  font-size: 20px;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 var(--ink);
+  display: none;
+}
+.banner.show {
+  display: block;
+  animation: pop 0.35s;
+}
+@keyframes pop {
+  0% {
+    transform: translateX(-50%) scale(0.3);
+  }
+}
+.ctrls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.big {
+  font-size: 24px;
+  min-height: 60px;
+  padding: 8px 28px;
+}
+.plist {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.pl {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 0 10px;
+  align-items: center;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 8px 12px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  min-height: 48px;
+}
+.pl .dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+}
+.pl b {
+  display: block;
+  font-family: Fredoka, sans-serif;
+  font-size: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl .dot {
+  grid-row: span 2;
+}
+.pl small {
+  grid-column: 2;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl.on {
+  box-shadow:
+    0 0 0 4px var(--sun),
+    0 5px 0 var(--ink);
+  transform: translateX(-4px);
+}
+.barb {
+  margin-top: 10px;
+}
+.track {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 6px;
+}
+.track span {
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+}
+.track span.on {
+  background: #3a86ff;
+}
+.track span:last-child {
+  background: #ff595e;
+}
+.hint {
+  font-size: 13px;
+  text-align: center;
+  margin: 12px 0 0;
+}
+@media (max-width: 900px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tray {
+    grid-column: 1/-1;
+    order: -1;
+  }
+}
+@media (max-width: 600px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .turn {
+    order: -2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'ring who' 'ring ctrls' 'steps steps';
+    gap: 8px 14px;
+    padding: 14px;
+    text-align: left;
+    justify-items: start;
+  }
+  .turn .ring {
+    grid-area: ring;
+    width: 128px;
+  }
+  .turn .who {
+    grid-area: who;
+    font-size: 20px;
+  }
+  .turn .steps {
+    grid-area: steps;
+    justify-self: stretch;
+  }
+  .turn .ctrls {
+    grid-area: ctrls;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .turn .ctrls .btn {
+    padding: 6px 12px;
+    font-size: 17px;
+  }
+  .ring .t {
+    font-size: 32px;
+  }
+  .ring .in .mute {
+    font-size: 12px;
+  }
+  .tray {
+    order: -1;
+    min-height: 0;
+    padding: 22px 12px 18px;
+    gap: 12px;
+  }
+  .big {
+    font-size: 21px;
+    padding: 8px 18px;
+    flex: 1;
+  }
+  .tray .ctrls {
+    width: 100%;
+  }
+  .hdr {
+    padding-top: 10px;
+  }
+  .logo svg {
+    width: 48px;
+  }
+}
+@media (hover: none) {
+  .hint {
+    display: none;
+  }
+}
+.turn,
+.tray .btn,
+.pl {
+  touch-action: manipulation;
+}
