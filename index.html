@@ -292,6 +292,7 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <div class="edit" id="editBar" hidden>
    <div class="opt"><b>Pieces for</b><div class="owners" id="owners"></div></div>
    <div class="tools" id="tools"></div>
+   <label class="opt" style="margin-top:8px"><input type="checkbox" id="rulesOn" checked> Follow Catan rules (turn off only to fix mistakes)</label>
    <p class="hint2" id="toolHint"></p>
   </div>
   <div class="boardWrap" id="boardWrap"><svg id="boardSvg" role="img" aria-label="Catan board"></svg></div>
@@ -367,6 +368,15 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <h2 id="whoT">Which player are you?</h2>
   <p class="mute" style="margin-top:0" id="whoSub"></p>
   <div class="whoList" id="whoList"></div>
+ </div>
+</div>
+<div class="modal" id="namesModal" hidden role="dialog" aria-modal="true" aria-labelledby="namesT">
+ <div class="panel mbox">
+  <h2 id="namesT">Who is playing?</h2>
+  <p class="mute" style="margin-top:0">Your room is ready. Type the names and pick colours. Only people in this room will see them.</p>
+  <div class="opt"><label for="nmN"><b>Players</b></label><select id="nmN"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+  <div id="nmRows" class="setup" style="margin-top:10px"></div>
+  <div class="opt" style="margin-top:14px"><button class="btn y big" id="nmGo">Continue</button></div>
  </div>
 </div>
 <div class="modal" id="waitModal" hidden role="dialog" aria-modal="true" aria-labelledby="waitT">
@@ -737,8 +747,30 @@ function drawPieces(P,b){const pcs=G.pieces||{v:{},e:{}};let o='';const g=geom(P
    :`<path d="M${(x-.19).toFixed(2)} ${(y+.16).toFixed(2)} V${(y-.03).toFixed(2)} L${x.toFixed(2)} ${(y-.22).toFixed(2)} L${(x+.19).toFixed(2)} ${(y-.03).toFixed(2)} V${(y+.16).toFixed(2)} Z" fill="${pc(q.p)}" stroke="#26243a" stroke-width=".05" stroke-linejoin="round"/>`}
  if(G.robber>=0&&P[G.robber]){const p=P[G.robber];o+=`<g transform="translate(${(p.x-.55).toFixed(2)} ${(p.y+.05).toFixed(2)})"><ellipse cx="0" cy=".28" rx=".2" ry=".07" fill="#000" opacity=".3"/><path d="M-.16 .28 Q-.18 0 -.08 -.06 A.12 .12 0 1 1 .08 -.06 Q.18 0 .16 .28 Z" fill="#3a3a48" stroke="#fff" stroke-width=".04"/></g>`}
  return o}
+const rules=()=>$('rulesOn').checked;
+function links(g){if(g._l)return g._l;const vE={};for(const k in g.E){const e=g.E[k];e.va=kxy(e.a[0],e.a[1]);e.vb=kxy(e.b[0],e.b[1]);(vE[e.va]=vE[e.va]||[]).push(k);(vE[e.vb]=vE[e.vb]||[]).push(k)}g._l=vE;return vE}
+const landHex=i=>G.board&&G.board.t[i]!=='sea';
+function myCount(p){const c={set:0,city:0,road:0,ship:0};for(const k in G.pieces.v){const q=G.pieces.v[k];if(q.p===p)c[q.c?'city':'set']++}for(const k in G.pieces.e){const q=G.pieces.e[k];if(q.p===p)c[q.s?'ship':'road']++}return c}
+function canSettle(g,k,p){const vE=links(g);const v=g.V[k];
+ if(G.pieces.v[k])return 'Someone already built on this corner';
+ if(!v.h.some(landHex))return 'Settlements must be on land';
+ const nbrs=(vE[k]||[]).map(ek=>{const e=g.E[ek];return e.va===k?e.vb:e.va});
+ if(nbrs.some(n=>G.pieces.v[n]))return 'Too close: no settlement can be right next to another one (distance rule)';
+ const c=myCount(p);if(c.set>=5)return 'You have only 5 settlements. Upgrade one to a city first';
+ if(c.set+c.city>=2&&!(vE[k]||[]).some(ek=>{const q=G.pieces.e[ek];return q&&q.p===p}))return 'A new settlement must touch one of your roads (only the first 2 are free)';
+ return ''}
+function canCity(cur,p){if(!cur)return 'A city must replace one of your settlements';if(cur.p!==p)return 'You can only upgrade your own settlement';if(myCount(p).city>=4)return 'You have only 4 cities';return ''}
+function canPath(g,k,p,ship){const vE=links(g);const e=g.E[k];
+ if(G.pieces.e[k])return 'There is already a road or ship here';
+ const land=e.h.some(landHex),sea=e.h.length<2||e.h.some(i=>!landHex(i));
+ if(!ship&&!land)return 'Roads go on land. Use a ship at sea';
+ if(ship&&!sea)return 'Ships must touch the sea';
+ const c=myCount(p);if(!ship&&c.road>=15)return 'You have only 15 roads';if(ship&&c.ship>=15)return 'You have only 15 ships';
+ const ok=[e.va,e.vb].some(vk=>{const b=G.pieces.v[vk];if(b)return b.p===p;return (vE[vk]||[]).some(ok2=>{if(ok2===k)return false;const q=G.pieces.e[ok2];return q&&q.p===p&&(!!q.s===ship)})});
+ if(!ok)return ship?'A ship must connect to your settlement, city or another ship':'A road must connect to your settlement, city or another road (an opponent\'s building blocks it)';
+ return ''}
 let tool='set',owner=0;
-const TOOLS=[['set','Settlement','Tap a corner to place or remove a settlement.'],['city','City','Tap a corner to place a city (or turn a settlement into a city).'],['road','Road','Tap the middle of an edge to place or remove a road.'],['ship','Ship','Tap the middle of an edge to place or remove a ship.'],['robber','Robber','Tap a tile to move the robber.'],['erase','Erase','Tap any piece to remove it.'],['tile','Change tile','Tap a tile to change its type (to match your real board).'],['num','Change number','Tap a tile to change its number.']];
+const TOOLS=[['set','Settlement','Tap a corner to place or remove a settlement. Your first 2 are free; after that they must touch your road.'],['city','City','Tap a corner to place a city (or turn a settlement into a city).'],['road','Road','Tap the middle of an edge to place or remove a road.'],['ship','Ship','Tap the middle of an edge to place or remove a ship.'],['robber','Robber','Tap a tile to move the robber.'],['erase','Erase','Tap any piece to remove it.'],['tile','Change tile','Tap a tile to change its type (to match your real board).'],['num','Change number','Tap a tile to change its number.']];
 function renderEdit(){const ed=!!G.board&&can('host');$('editBar').hidden=!ed;$('adminBtns').hidden=!ed;$('boardSvg').classList.toggle('editing',ed);
  $('boardWrap').classList.toggle('zoom',ed&&$('zoom').checked);$('shareBtn').hidden=!G.board&&!G.hist.length;
  if(!ed)return;if(owner>=S.n)owner=0;
@@ -754,13 +786,18 @@ $('boardSvg').addEventListener('click',e=>{if(!G.board||!can('host'))return;cons
  const near=(obj,lim)=>{let best=null,d=lim;for(const k in obj){const q=obj[k];const dd=Math.hypot(q.x-pt.x,q.y-pt.y);if(dd<d){d=dd;best=k}}return best};
  const hex=()=>{let bi=-1,d=.95;P.forEach((p,i)=>{const dd=Math.hypot(p.x-pt.x,p.y-pt.y);if(dd<d){d=dd;bi=i}});return bi};
  if(tool==='set'||tool==='city'){const k=near(g.V,.42);if(!k)return toast('Tap closer to a corner');const cur=G.pieces.v[k];
-  if(tool==='set'){if(cur&&!cur.c&&cur.p===owner)delete G.pieces.v[k];else G.pieces.v[k]={p:owner,c:false}}
-  else{if(cur&&cur.c&&cur.p===owner)G.pieces.v[k]={p:owner,c:false};else G.pieces.v[k]={p:owner,c:true}}}
+  if(tool==='set'){
+   if(cur&&!cur.c&&cur.p===owner)delete G.pieces.v[k];
+   else{const why=rules()?canSettle(g,k,owner):'';if(why)return toast(why);G.pieces.v[k]={p:owner,c:false}}}
+  else{
+   if(cur&&cur.c&&cur.p===owner)G.pieces.v[k]={p:owner,c:false};
+   else{const why=rules()?canCity(cur,owner):'';if(why)return toast(why);G.pieces.v[k]={p:owner,c:true}}}}
  else if(tool==='road'||tool==='ship'){const k=near(g.E,.45);if(!k)return toast('Tap closer to the middle of an edge');const cur=G.pieces.e[k];const sh=tool==='ship';
-  if(cur&&cur.p===owner&&!!cur.s===sh)delete G.pieces.e[k];else G.pieces.e[k]=sh?{p:owner,s:1}:{p:owner}}
+  if(cur&&cur.p===owner&&!!cur.s===sh)delete G.pieces.e[k];
+  else{const why=rules()?canPath(g,k,owner,sh):'';if(why)return toast(why);G.pieces.e[k]=sh?{p:owner,s:1}:{p:owner}}}
  else if(tool==='erase'){const kv=near(g.V,.35),ke=near(g.E,.35);if(kv&&G.pieces.v[kv])delete G.pieces.v[kv];else if(ke&&G.pieces.e[ke])delete G.pieces.e[ke];else{const h=hex();if(h===G.robber)G.robber=-1;else return toast('Nothing to erase here')}}
  else{const h=hex();if(h<0)return;
-  if(tool==='robber')G.robber=h;
+  if(tool==='robber'){if(rules()&&G.board.t[h]==='sea')return toast('The robber stays on land');G.robber=h}
   else if(tool==='tile'){const t=G.board.t;t[h]=TCYC[(TCYC.indexOf(t[h])+1)%TCYC.length];if(t[h]==='desert'||t[h]==='sea')G.board.n[h]=0;else if(!G.board.n[h])G.board.n[h]=6}
   else if(tool==='num'){if(!G.board.n[h])return toast('Deserts and sea have no number');G.board.n[h]=NCYC[(NCYC.indexOf(G.board.n[h])+1)%NCYC.length]}}
  beep(700,.04,'triangle');render()});
@@ -936,11 +973,20 @@ async function joinRoom(code,create){
  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();peers=Object.values(st).map(a=>a[0]).filter(Boolean);renderOnline()});
  ch.subscribe(async status=>{if(status==='SUBSCRIBED'){setNet('ok','Online · '+code);track();if(create)sync()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){if(room)setNet('wait','Reconnecting…')}});
  applying=true;renderSetup();render();applying=false;renderOnline();
- if(create||(!meOk()&&!isHost()))askWho()
+ if(create)askNames();else if(!meOk()&&!isHost())askWho()
 }
 function track(){try{if(ch)ch.track({host:isHost(),dev:devId})}catch(e){}}
 async function refetch(){if(!room||!sb)return;try{const{data}=await sb.from('catan_games').select('state').eq('code',room.code).maybeSingle();if(data)apply(data.state,'db')}catch(e){}}
 function leave(){if(ch){try{sb.removeChannel(ch)}catch(e){}}ch=null;room=null;peers=[];ON.code='';save('ccd-online',ON);setNet('off','Not connected');renderSetup();renderClock();renderOnline()}
+let nmTmp=null;
+function askNames(){nmTmp={n:S.n,names:S.names.slice(),colors:S.colors.slice()};nmTmp.names=nmTmp.names.map((n,i)=>/^Player \d$/.test(n)?'':n);$('nmN').value=nmTmp.n;drawNames();$('namesModal').hidden=false}
+function drawNames(){$('nmRows').innerHTML=[...Array(nmTmp.n).keys()].map(i=>`<div class="prow"><b>${i+1}</b><input type="text" maxlength="16" placeholder="Player ${i+1}" value="${esc(nmTmp.names[i]||'')}" data-i="${i}" aria-label="Name of player ${i+1}"><div class="sw">${COLORS.map(c=>`<button type="button" data-i="${i}" data-c="${c}" class="${nmTmp.colors[i]===c?'on':''}" style="background:${c}" aria-label="Colour for player ${i+1}"></button>`).join('')}</div></div>`).join('')}
+$('nmN').onchange=e=>{nmTmp.n=+e.target.value;drawNames()};
+$('nmRows').addEventListener('input',e=>{if(e.target.dataset.i!=null)nmTmp.names[+e.target.dataset.i]=e.target.value});
+$('nmRows').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const i=+b.dataset.i,c=b.dataset.c;const j=nmTmp.colors.indexOf(c);if(j>=0&&j!==i&&j<nmTmp.n)nmTmp.colors[j]=nmTmp.colors[i];nmTmp.colors[i]=c;drawNames()});
+$('nmGo').onclick=()=>{const names=[...Array(6).keys()].map(i=>(nmTmp.names[i]||'').trim()||('Player '+(i+1)));
+ const used=names.slice(0,nmTmp.n).map(n=>n.toLowerCase());if(new Set(used).size<used.length)return toast('Two players have the same name');
+ S.n=nmTmp.n;S.names=names;S.colors=nmTmp.colors;if(G.cur>=S.n)G.cur=0;save('ccd-set',S);$('namesModal').hidden=true;renderSetup();render();sync();askWho()};
 function askWho(){const host=isHost();const seats=room?room.seats:EMPTY6();
  $('whoT').textContent=host?'You are the admin. Which player are you?':'Which player are you?';
  $('whoSub').textContent=host?'Pick your own name. If you are not playing, choose "Only banker".':'The admin will get a message and must allow it. Nobody can take a name that another phone already has.';
