@@ -28,7 +28,8 @@ function renderClock() {
   $('roundNo').textContent = 'Round ' + G.round;
   $('pause').textContent = paused ? 'Resume' : 'Pause';
   const my = can('turn');
-  ['roll', 'next', 'prev', 'pause', 'undo'].forEach(id => $(id).classList.toggle('off', !my));
+  ['roll', 'next', 'prev', 'undo'].forEach(id => $(id).classList.toggle('off', !my));
+  $('pause').classList.toggle('off', !my && !can('host'));
   if (G.setup != null) {
     $('steps').innerHTML = `<span class="note">Setup ${G.setup + 1}/${2 * S.n}: ${setupText()}</span>`;
     $('steps').dataset.k = '';

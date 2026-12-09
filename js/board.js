@@ -414,6 +414,11 @@ const TOOLS = [
   ['erase', 'Erase', 'Tap any piece to remove it.'],
   ['tile', 'Change tile', 'Tap a tile to change its type (to match your real board).'],
   ['num', 'Change number', 'Tap a tile to change its number.'],
+  [
+    'port',
+    'Change harbor',
+    'Tap a harbor to change it (3:1, Wood, Brick, Sheep, Wheat, Ore, then remove). Tap the sea next to a coast to add a new one.',
+  ],
 ];
 function renderEdit() {
   const ed = !!G.board && can('host');
@@ -517,6 +522,9 @@ $('boardSvg').addEventListener('click', e => {
       if (why) return toast(why);
       G.pieces.e[k] = sh ? { p: owner, s: 1 } : { p: owner };
     }
+  } else if (tool === 'port') {
+    const why = editHarbor(P, pt);
+    if (why) return toast(why);
   } else if (tool === 'erase') {
     const kv = near(g.V, 0.35),
       ke = near(g.E, 0.35);
@@ -546,6 +554,65 @@ $('boardSvg').addEventListener('click', e => {
   beep(700, 0.04, 'triangle');
   render();
 });
+/* ---------- harbors ----------
+ * A harbor sits on one coast edge of a land tile: { i: tile index, k: direction 0–5, t: type }.
+ * Tapping a harbor cycles its type; tapping the sea beside a free coast edge adds a 3:1 harbor.
+ */
+const PORT_TYPES = ['any', 'wood', 'brick', 'sheep', 'wheat', 'ore'];
+
+function harborSpot(p, k, dist) {
+  const a = (k * 60 * Math.PI) / 180;
+  return { x: p.x + dist * Math.cos(a), y: p.y + dist * Math.sin(a) };
+}
+
+function isCoastEdge(P, i, k) {
+  const n = harborSpot(P[i], k, W);
+  const other = P.findIndex(q => Math.hypot(q.x - n.x, q.y - n.y) < 0.2);
+  return other < 0 || G.board.t[other] === 'sea';
+}
+
+function editHarbor(P, pt) {
+  const ports = (G.board.ports = G.board.ports || []);
+  // 1. tap on an existing harbor: change its type, or remove it after Ore
+  let hit = -1,
+    best = 0.6;
+  ports.forEach((h, n) => {
+    const s = harborSpot(P[h.i], h.k, 1.58);
+    const d = Math.hypot(s.x - pt.x, s.y - pt.y);
+    if (d < best) {
+      best = d;
+      hit = n;
+    }
+  });
+  if (hit >= 0) {
+    const next = PORT_TYPES.indexOf(ports[hit].t) + 1;
+    if (next >= PORT_TYPES.length) {
+      ports.splice(hit, 1);
+      toast('Harbor removed');
+    } else ports[hit].t = PORT_TYPES[next];
+    return '';
+  }
+  // 2. tap in the sea beside a coast edge: add a new 3:1 harbor
+  let spot = null;
+  best = 0.75;
+  P.forEach((p, i) => {
+    if (G.board.t[i] === 'sea') return;
+    for (let k = 0; k < 6; k++) {
+      if (!isCoastEdge(P, i, k)) continue;
+      const s = harborSpot(p, k, 1.3);
+      const d = Math.hypot(s.x - pt.x, s.y - pt.y);
+      if (d < best) {
+        best = d;
+        spot = { i, k };
+      }
+    }
+  });
+  if (!spot) return 'Tap a harbor, or the sea right next to a coast';
+  if (ports.some(h => h.i === spot.i && h.k === spot.k)) return '';
+  ports.push({ i: spot.i, k: spot.k, t: 'any' });
+  return '';
+}
+
 function pieceCount() {
   const c = S.names.map(() => ({ set: 0, city: 0, road: 0, ship: 0 }));
   const pcs = G.pieces || { v: {}, e: {} };

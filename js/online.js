@@ -49,16 +49,27 @@ const meOk = () => {
   return i >= 0 && i < S.n;
 };
 const meName = () => (meOk() ? S.names[myIdx()] : isHost() ? 'Banker' : '');
-function can(kind, i) {
-  if (!room || isHost()) return true;
-  if (kind === 'turn') return meOk() && myIdx() === G.cur;
-  return false;
+/* Who may do what in an online room.
+ *  'turn'  – roll, next, back, undo: only the phone of the player whose turn it is.
+ *            The admin may step in only when that player's phone is offline or has left,
+ *            so a game never gets stuck.
+ *  others  – setup, scores, board, start/new game: only the admin.
+ */
+function can(kind) {
+  if (!room) return true;
+  if (kind === 'turn') {
+    if (meOk() && myIdx() === G.cur) return true;
+    if (!isHost()) return false;
+    const phone = room.seats[G.cur];
+    return !phone || !peers.some(p => p.dev === phone);
+  }
+  return isHost();
 }
 function deny(kind) {
   toast(
     kind === 'turn'
-      ? meOk()
-        ? `Wait — it is ${S.names[G.cur]}'s turn`
+      ? meOk() || isHost()
+        ? `It is ${S.names[G.cur]}'s turn — only their phone can roll and pass the turn`
         : 'First join the room as a player (Room tab)'
       : kind === 'score'
         ? 'Only the admin can change scores'

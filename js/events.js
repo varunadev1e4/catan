@@ -6,7 +6,7 @@ $('roll').onclick = roll;
 $('next').onclick = next;
 $('prev').onclick = prev;
 $('pause').onclick = () => {
-  if (!can('turn')) {
+  if (!can('turn') && !can('host')) {
     deny('turn');
     return;
   }
@@ -56,12 +56,12 @@ $('sbp').onchange = e => {
 };
 $('snd').onchange = e => {
   S.snd = e.target.checked;
-  saveS();
+  storeS();
 };
 
 $('awake').onchange = e => {
   S.awake = e.target.checked;
-  saveS();
+  storeS();
   if (S.awake) wake();
   else if (lock) {
     lock.release();
@@ -70,7 +70,7 @@ $('awake').onchange = e => {
 };
 $('vib').onchange = e => {
   S.vib = e.target.checked;
-  saveS();
+  storeS();
   buzz(80);
 };
 $('tgt').onchange = e => {
@@ -90,7 +90,7 @@ $('scen').onchange = e => {
 };
 $('ann').onchange = e => {
   S.ann = e.target.checked;
-  saveS();
+  storeS();
 };
 $('steps').addEventListener('click', e => {
   const b = e.target.closest('button[data-ph]');

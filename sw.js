@@ -3,7 +3,7 @@
  * the saved copy is used only when there is no internet.
  * Change VERSION whenever you upload a new version.
  */
-const VERSION = 'settle-roll-v11';
+const VERSION = 'settle-roll-v12';
 const FILES = [
   './',
   'index.html',

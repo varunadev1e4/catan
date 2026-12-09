@@ -35,11 +35,16 @@
 .clock {
   font-family: Fredoka, sans-serif;
   font-size: 18px;
-  background: var(--paper);
-  border: 3px solid var(--ink);
+  background: #fff;
+  color: #26243a;
+  border: 3px solid #26243a;
   border-radius: 99px;
   padding: 6px 14px;
   white-space: nowrap;
+}
+.clock.menuBtn {
+  background: var(--sun);
+  box-shadow: 0 3px 0 #26243a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .logo {

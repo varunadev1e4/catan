@@ -1091,8 +1091,7 @@ pre.sql {
 .menuBtn,
 #modeChip {
   cursor: pointer;
-  font: inherit;
   font-family: Fredoka, sans-serif;
   font-size: 18px;
-  color: var(--ink);
+  color: #26243a;
 }
