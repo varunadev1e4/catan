@@ -106,7 +106,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 @media(hover:none){.hint{display:none}}
 .turn,.tray .btn,.pl{touch-action:manipulation}
 </style>
-<main class="wrap">
+<main class="wrap" data-tab-of="play">
  <div class="stage">
   <section class="panel turn" id="turnBox" aria-live="polite">
    <div class="who" id="who">Player 1</div>
@@ -187,6 +187,14 @@ label.opt{flex-wrap:nowrap}
 .cr .cc{display:flex;gap:4px;flex-wrap:wrap}
 .rc{padding:2px 10px;border-radius:99px;border:2px solid var(--ink);font-size:14px;font-weight:800;white-space:nowrap}
 .full{grid-column:1/-1}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:var(--paper);border-top:4px solid var(--ink);padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right))}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;border-radius:14px;background:transparent;color:var(--text);font-family:Fredoka,sans-serif;font-size:13px;cursor:pointer;padding:2px}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tabs svg .f{fill:currentColor;stroke:none}
+.tabs button.on{background:var(--sun);color:#26243a;box-shadow:inset 0 0 0 3px var(--ink)}
+.tabs .live{position:absolute;top:6px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:#2fbf71;border:2px solid var(--ink)}
+@media(min-width:900px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:min(760px,96vw);bottom:12px;border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink)}.tabs button{flex-direction:row;gap:8px;font-size:16px}}
+.lower{margin-top:20px!important}
 .edit{border:3px solid var(--ink);border-radius:16px;padding:10px 12px;margin-top:12px;background:var(--sky2)}
 .owners{display:flex;gap:6px;flex-wrap:wrap}
 .owners button{display:flex;align-items:center;gap:6px;min-height:40px;border:3px solid var(--ink);border-radius:99px;padding:2px 12px 2px 4px;background:var(--paper);color:var(--text);font-weight:800;cursor:pointer;max-width:160px}
@@ -253,25 +261,25 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
 @media(max-width:760px){.lower{grid-template-columns:minmax(0,1fr)}.prow{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="wrap lower">
- <div class="panel full" id="online">
+ <div class="panel full" id="online" data-tab-of="phones">
   <div class="onh"><h2 style="margin:0">Play on many phones</h2><span class="stat" id="onState">Not connected</span></div>
   <div id="onBody"></div>
  </div>
- <div class="panel">
+ <div class="panel full" data-tab-of="scores">
   <h2>Scoreboard</h2>
   <p class="mute" style="margin:0 0 8px;font-size:14px" id="scoreHelp">Points add up by themselves: settlement 1, city 2, point card 1, Longest Road / Largest Army 2. First to <b id="tgtTxt">10</b> wins.</p>
   <div class="scen" id="scenNote" hidden></div>
   <div class="score" id="score"></div>
   <div class="opt" style="margin-top:12px"><button class="btn y" id="finish">Finish game &amp; see awards</button></div>
  </div>
- <div class="panel">
+ <div class="panel" data-tab-of="play">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Roll history</h2><button class="btn" id="undo">Undo last roll</button></div>
   <div class="hist" id="hist"></div>
   <div class="chart" id="chart"></div>
   <div class="lbl"></div>
   <p class="mute" style="font-size:14px;margin:10px 0 0">Bars = how often each number came up. Dashed line = what fair dice should give. <span id="rollCount"></span></p>
  </div>
- <div class="panel full" id="boardPanel">
+ <div class="panel full" id="boardPanel" data-tab-of="board">
   <div class="onh"><h2 style="margin:0">Board generator</h2><button class="btn y" id="genBoard">Make a new board</button></div>
   <div class="opt"><label for="bVer"><b>Version</b></label><select id="bVer">
    <option value="b4">Base game · 3–4 players</option><option value="b6">Base + 5–6 player extension</option>
@@ -287,19 +295,19 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
   <p class="mute" id="bNote" style="font-size:14px;margin:8px 0 0"></p>
   <div class="opt" style="margin-top:12px"><button class="btn g" id="shareBtn">Share final picture</button><span id="adminBtns" class="opt"><label class="opt"><input type="checkbox" id="zoom"> Big board (easier to tap)</label><button class="btn" id="toScore">Copy pieces to scoreboard</button><button class="btn" id="clearPieces">Clear pieces</button></span></div>
  </div>
- <div class="panel full">
+ <div class="panel full" data-tab-of="history">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Game history</h2><button class="btn" id="clearHist">Clear history</button></div>
   <div class="hgrid">
    <div><h3 style="margin-top:12px">Leaderboard</h3><div id="board"></div></div>
    <div><h3 style="margin-top:12px">Past games</h3><div id="past"></div></div>
   </div>
  </div>
- <div class="panel">
+ <div class="panel" data-tab-of="play">
   <h2>Building costs</h2>
   <div class="costs" id="costs"></div>
   <p class="mute" style="font-size:14px;margin:10px 0 0">Trade with the bank 4 for 1, or 3:1 / 2:1 at a port. Players can trade anything they agree on, but only with the player whose turn it is.</p>
  </div>
- <div class="panel setup">
+ <div class="panel full setup" data-tab-of="setup">
   <h2>Game setup</h2>
   <p class="hostnote" id="hostNote" hidden>Only the admin can change the game setup. Sound and screen options below are just for this phone.</p>
   <div class="opt"><label for="nP"><b>Players</b></label><select id="nP"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
@@ -332,6 +340,14 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
 @keyframes fall{to{background-position:0 400px,35px 445px,20px 410px}}
 @keyframes ovIn{from{opacity:0;transform:scale(1.1)}}
 </style>
+<nav class="tabs" id="tabs" aria-label="Sections">
+ <button data-tab="play"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" class="f"/><circle cx="15.5" cy="15.5" r="1.4" class="f"/><circle cx="12" cy="12" r="1.4" class="f"/></svg><span>Play</span></button>
+ <button data-tab="scores"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg><span>Scores</span></button>
+ <button data-tab="board"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><circle cx="12" cy="12" r="2.6"/></svg><span>Board</span></button>
+ <button data-tab="phones"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Phones</span><i class="live" id="liveDot" hidden></i></button>
+ <button data-tab="history"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4M12 8v4l3 2"/></svg><span>History</span></button>
+ <button data-tab="setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Setup</span></button>
+</nav>
 <div class="toast" id="toast" hidden role="status"></div>
 <div class="modal" id="picModal" hidden role="dialog" aria-modal="true" aria-labelledby="picT">
  <div class="panel mbox">
@@ -602,7 +618,7 @@ $('scen').innerHTML=Object.entries(SCEN).map(([k,v])=>`<option value="${k}">${v.
 $('scen').onchange=e=>{S.scen=e.target.value;S.target=SCEN[S.scen].vp;$('tgt').value=S.target;saveS();render()};
 $('ann').onchange=e=>{S.ann=e.target.checked;saveS()};
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button[data-ph]');if(!b)return;if(!can('turn')){deny('turn');return}G.phase=b.dataset.ph;renderClock();sync()});
-$('setupBtn').onclick=()=>{G.first=G.cur;G.setup=0;G.cur=setupPlayer(0);newTurnUI();render();announce(S.names[G.cur],setupText(),S.colors[G.cur],true);$('turnBox').scrollIntoView({behavior:'smooth',block:'center'})};
+$('setupBtn').onclick=()=>{showTab('play');G.first=G.cur;G.setup=0;G.cur=setupPlayer(0);newTurnUI();render();announce(S.names[G.cur],setupText(),S.colors[G.cur],true);};
 $('undo').onclick=()=>{if(!can('turn')){deny('turn');return}const r=G.hist.shift();if(!r)return;G.rolls[r.p]=Math.max(0,G.rolls[r.p]-1);if(r.s===7)G.sevens[r.p]=Math.max(0,G.sevens[r.p]-1);if(r.e==='ship')G.barb=Math.max(0,G.barb-1);
  $('banner').classList.remove('show');$('seven').hidden=true;$('dice').innerHTML='';if(r.p===G.cur){G.phase='roll';G.rolled=false}render()};
 let deferred=null;
@@ -875,7 +891,7 @@ function remoteRoll(){const r=G.hist[0];rolling=true;$('sum').textContent='…';
   if(r.s===7){beep(180,.35,'sawtooth');buzz([120,60,120])}else beep(660,.12,'triangle');
   $('seven').hidden=r.s!==7;const bn=$('banner');bn.textContent=G.msg||'';bn.classList.toggle('show',!!G.msg)},640)}
 function setNet(k,txt){netState=k;const st=$('onState');st.textContent=txt;st.className='stat '+(k==='ok'?'ok':k==='wait'?'wait':k==='bad'?'bad':'');
- const c=$('netChip');c.hidden=!room;if(room)c.textContent=(k==='ok'?'Online':'Offline')+' · '+room.code+(meOk()?' · '+S.names[S.me]:S.me===-2?' · Banker':'')}
+ const c=$('netChip');c.hidden=!room;$('liveDot').hidden=!(room&&k==='ok');if(room)c.textContent=(k==='ok'?'Online':'Offline')+' · '+room.code+(meOk()?' · '+S.names[S.me]:S.me===-2?' · Banker':'')}
 async function joinRoom(code,create){
  code=(code||'').trim().toUpperCase();if(!code)return toast('Type the room code');
  setNet('wait','Connecting…');
@@ -907,13 +923,18 @@ const SQL=`create table if not exists public.catan_games (
   state jsonb not null,
   updated_at timestamptz not null default now()
 );
+grant select, insert, update on table public.catan_games to anon, authenticated;
 alter table public.catan_games enable row level security;
+drop policy if exists "anyone can read games" on public.catan_games;
+drop policy if exists "anyone can create games" on public.catan_games;
+drop policy if exists "anyone can update games" on public.catan_games;
 create policy "anyone can read games" on public.catan_games
-  for select to anon using (true);
+  for select to anon, authenticated using (true);
 create policy "anyone can create games" on public.catan_games
-  for insert to anon with check (true);
+  for insert to anon, authenticated with check (true);
 create policy "anyone can update games" on public.catan_games
-  for update to anon using (true) with check (true);`;
+  for update to anon, authenticated using (true) with check (true);
+notify pgrst, 'reload schema';`;
 const GUIDE=`<details class="guide"${ON.url?'':' open'}><summary>How to set up Supabase (one time, about 5 minutes)</summary><ol>
 <li>Go to <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>, sign in and make a <b>New project</b> (the free plan is enough).</li>
 <li>Open <b>SQL Editor</b> → <b>New query</b>. Paste the code below and press <b>Run</b>.</li>
@@ -958,7 +979,7 @@ function startOnline(){
  if(h.startsWith('#join=')){const q=new URLSearchParams(h.slice(1));const code=q.get('join'),u=q.get('u'),k=q.get('k');
   if(u&&k&&!BUILT){ON.url=u;ON.key=k;sb=null;save('ccd-online',ON)}
   try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
-  if(code){joinRoom(code,false);return}}
+  if(code){showTab('phones');joinRoom(code,false);return}}
  if(ON.code&&ON.url&&ON.key)joinRoom(ON.code,false);else{setNet('off','Not connected');renderOnline()}
 }
 
@@ -973,6 +994,10 @@ const tick=setInterval(()=>{const now=Date.now(),dt=Math.min(1000,now-last);last
  renderClock();if(Math.random()<.1)save('ccd-game',G);
 },250);
 
+function showTab(t){if(!['play','scores','board','phones','history','setup'].includes(t))t='play';document.querySelectorAll('[data-tab-of]').forEach(el=>el.hidden=!el.dataset.tabOf.split(' ').includes(t));
+ document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});save('ccd-tab',t);window.scrollTo(0,0);if(t==='board')drawBoard()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
+showTab(load('ccd-tab','play'));
 renderSetup();render();renderHistory();startOnline();
 }
 </script>
