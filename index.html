@@ -207,7 +207,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .boardWrap.zoom{overflow:auto;max-height:80vh}.boardWrap.zoom #boardSvg{width:900px;max-width:none;max-height:none}
 #boardSvg.editing{cursor:crosshair;touch-action:manipulation}
 .aw{position:relative}.aw .sh{margin-top:8px;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:#26243a;font-weight:800;font-size:14px;padding:2px 12px;cursor:pointer}
-#picModal{z-index:45}
+#picModal{z-index:45}#reqModal{z-index:55}
+.whoList button:disabled{opacity:.45;cursor:not-allowed}
+.mini{margin-left:auto;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:#26243a;font-weight:800;padding:2px 10px;cursor:pointer}
+.ok2{color:#1d8a4a;font-weight:800}.red2{color:#d62828;font-weight:800}
+.peer{flex-wrap:wrap}
 .picBox{border:3px solid var(--ink);border-radius:16px;overflow:auto;max-height:60vh;background:#fff}.picBox img{display:block;width:100%;height:auto}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .boardWrap{background:#2a7fbf;border:4px solid var(--ink);border-radius:22px;margin-top:12px;padding:8px;box-shadow:inset 0 0 0 8px rgba(255,255,255,.12)}
@@ -360,9 +364,24 @@ pre.sql{background:#26243a;color:#e8f6ff;border-radius:12px;padding:12px;overflo
 </div>
 <div class="modal" id="whoModal" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
  <div class="panel mbox">
-  <h2 id="whoT">Who is using this phone?</h2>
-  <p class="mute" style="margin-top:0">You can roll and pass the turn only when it is your turn.</p>
+  <h2 id="whoT">Which player are you?</h2>
+  <p class="mute" style="margin-top:0" id="whoSub"></p>
   <div class="whoList" id="whoList"></div>
+ </div>
+</div>
+<div class="modal" id="waitModal" hidden role="dialog" aria-modal="true" aria-labelledby="waitT">
+ <div class="panel mbox" style="text-align:center">
+  <h2 id="waitT">Waiting for the admin…</h2>
+  <p>You asked to play as <b id="waitName"></b>. The admin's phone will show a message to allow it.</p>
+  <div class="opt" style="justify-content:center"><button class="btn y" id="waitAgain">Ask again</button><button class="btn" id="waitCancel">Pick another name</button></div>
+ </div>
+</div>
+<div class="modal" id="reqModal" hidden role="dialog" aria-modal="true" aria-labelledby="reqT">
+ <div class="panel mbox" style="text-align:center">
+  <span id="reqDot" style="display:inline-block;width:56px;height:56px;border-radius:50%;border:4px solid var(--ink)"></span>
+  <h2 id="reqT">New player request</h2>
+  <p id="reqText"></p>
+  <div class="opt" style="justify-content:center"><button class="btn g big" id="reqAllow">Allow</button><button class="btn p big" id="reqDeny">Deny</button></div>
  </div>
 </div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mT">
@@ -848,14 +867,17 @@ let sb=null,ch=null,room=null,applying=false,upT=null,peers=[],netState='off';
 const SHARED=['n','secs','names','colors','mode','evt','sbp','auto','target','scen'];
 const pickS=()=>{const o={};SHARED.forEach(k=>o[k]=S[k]);return o};
 const isHost=()=>!room||room.host===devId;
-const meOk=()=>S.me!=null&&S.me>=0&&S.me<S.n;
-function can(kind,i){if(!room||isHost())return true;if(kind==='turn')return meOk()&&S.me===G.cur;return false}
+const EMPTY6=()=>[null,null,null,null,null,null];
+const myIdx=()=>room&&room.seats?room.seats.indexOf(devId):-1;
+const meOk=()=>{const i=myIdx();return i>=0&&i<S.n};
+const meName=()=>meOk()?S.names[myIdx()]:isHost()?'Banker':'';
+function can(kind,i){if(!room||isHost())return true;if(kind==='turn')return meOk()&&myIdx()===G.cur;return false}
 function deny(kind){toast(kind==='turn'?(meOk()?`Wait — it is ${S.names[G.cur]}'s turn`:'First choose who you are (Play on many phones)'):kind==='score'?'Only the admin can change scores':'Only the admin can do this')}
 let toastT=null;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
 function loadScript(srcs){return new Promise((res,rej)=>{const one=i=>{if(i>=srcs.length)return rej(new Error('load'));const sc=document.createElement('script');sc.src=srcs[i];sc.onload=res;sc.onerror=()=>{sc.remove();one(i+1)};document.head.appendChild(sc)};one(0)})}
 async function client(){if(sb)return sb;if(!window.supabase)await loadScript(['vendor/supabase.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js']);sb=window.supabase.createClient(ON.url.trim(),ON.key.trim(),{auth:{persistSession:false,autoRefreshToken:false}});return sb}
 const newCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
-function packed(){G.paused=paused;G.at=Date.now();return{S:pickS(),G,host:room.host}}
+function packed(){G.paused=paused;G.at=Date.now();return{S:pickS(),G,host:room.host,seats:room.seats}}
 function sync(){if(!room||applying)return;G.ver=(G.ver||0)+1;const data=packed();
  try{if(ch)ch.send({type:'broadcast',event:'s',payload:{from:devId,data}})}catch(e){}
  clearTimeout(upT);upT=setTimeout(async()=>{if(!room)return;try{const{error}=await sb.from('catan_games').upsert({code:room.code,state:packed(),updated_at:new Date().toISOString()});if(error)setNet('bad','Save error')}catch(e){}},400)}
@@ -864,18 +886,20 @@ function apply(data,from,force){
  if(!force){if(iv<lv)return;if(iv===lv&&(from==='db'||from<devId))return}
  const o={cur:G.cur,setup:G.setup,sbp:G.sbp,round:G.round,rid:G.rid||0,won:G.won,saved:G.saved,start:G.start,hl:G.hist.length};
  SHARED.forEach(k=>{if(data.S&&data.S[k]!=null)S[k]=data.S[k]});save('ccd-set',S);
- if(data.host)room.host=data.host;
+ const oldMe=myIdx(),oldHost=isHost();if(data.host)room.host=data.host;if(Array.isArray(data.seats))room.seats=data.seats;
  G={...fresh(),...inc};paused=!!inc.paused;
  const el=Math.max(0,Math.min(6*3600e3,Date.now()-(inc.at||Date.now())));
  if(!paused&&el>1500){G.game+=el;G.tot[G.cur]+=el;if(S.secs)G.left-=el;else G.turnUp=(G.turnUp||0)+el}
  const newGame=G.start!==o.start;
  if(newGame||((G.rid||0)===o.rid&&G.hist.length<o.hl)){$('dice').innerHTML='';$('banner').classList.remove('show');$('seven').hidden=true}
- applying=true;renderSetup();render();renderOnline();applying=false;
+ applying=true;renderSetup();render();renderOnline();applying=false;setNet(netState,$('onState').textContent);
+ if(myIdx()!==oldMe){$('waitModal').hidden=true;if(meOk()){toast('Admin allowed it. You are '+S.names[myIdx()]);buzz(80)}else if(oldMe>=0){toast('The admin removed you from '+S.names[oldMe]);if(!force)askWho()}}
+ if(isHost()&&!oldHost)toast('This phone is now the admin');
  if(force)return;
  if(!newGame&&(G.rid||0)>o.rid&&G.hist[0])remoteRoll();
  const tk=`${G.cur}|${G.setup}|${G.sbp}|${G.round}`,ok=`${o.cur}|${o.setup}|${o.sbp}|${o.round}`;
  if(tk!==ok){$('banner').classList.remove('show');$('seven').hidden=true;$('turnBox').classList.remove('shake');lastSec=null;
-  const mine=meOk()&&S.me===G.cur;
+  const mine=meOk()&&myIdx()===G.cur;
   if(o.setup!=null&&G.setup==null)announce('Game on!',S.names[G.cur]+' rolls first',S.colors[G.cur],true);
   else if(G.setup!=null)announce(mine?'Your turn, '+S.names[G.cur]+'!':S.names[G.cur],setupText(),S.colors[G.cur],mine);
   else if(G.sbp)announce('Special build phase','Others may build now (no trading)','#ffd23f');
@@ -891,32 +915,54 @@ function remoteRoll(){const r=G.hist[0];rolling=true;$('sum').textContent='…';
   if(r.s===7){beep(180,.35,'sawtooth');buzz([120,60,120])}else beep(660,.12,'triangle');
   $('seven').hidden=r.s!==7;const bn=$('banner');bn.textContent=G.msg||'';bn.classList.toggle('show',!!G.msg)},640)}
 function setNet(k,txt){netState=k;const st=$('onState');st.textContent=txt;st.className='stat '+(k==='ok'?'ok':k==='wait'?'wait':k==='bad'?'bad':'');
- const c=$('netChip');c.hidden=!room;$('liveDot').hidden=!(room&&k==='ok');if(room)c.textContent=(k==='ok'?'Online':'Offline')+' · '+room.code+(meOk()?' · '+S.names[S.me]:S.me===-2?' · Banker':'')}
+ const c=$('netChip');c.hidden=!room;$('liveDot').hidden=!(room&&k==='ok');if(room)c.textContent=(k==='ok'?'Online':'Offline')+' · '+room.code+(meName()?' · '+meName():'')}
 async function joinRoom(code,create){
  code=(code||'').trim().toUpperCase();if(!code)return toast('Type the room code');
  setNet('wait','Connecting…');
  try{await client()}catch(e){setNet('bad','Could not load the online part. Check internet.');return}
  try{
-  if(create){room={code,host:devId};G.ver=(G.ver||0)+1;const{error}=await sb.from('catan_games').insert({code,state:packed()});
+  if(create){room={code,host:devId,seats:EMPTY6()};G.ver=(G.ver||0)+1;const{error}=await sb.from('catan_games').insert({code,state:packed()});
    if(error){room=null;setNet('bad',error.code==='42P01'||/relation|schema cache/i.test(error.message)?'Table missing — run the SQL step':/fetch|network/i.test(error.message)?'Cannot reach Supabase — check the URL and internet':/api key|jwt|401/i.test(error.message)?'Wrong key — use the anon / publishable key':'Error: '+error.message);return}}
   else{const{data,error}=await sb.from('catan_games').select('state').eq('code',code).maybeSingle();
    if(error){setNet('bad',/fetch|network/i.test(error.message)?'Cannot reach Supabase — check the URL and internet':'Error: '+error.message);return}if(!data){setNet('bad','Room '+code+' not found');return}
-   room={code,host:data.state.host};apply(data.state,'db',true)}
+   room={code,host:data.state.host,seats:Array.isArray(data.state.seats)?data.state.seats:EMPTY6()};apply(data.state,'db',true)}
  }catch(e){room=null;setNet('bad','Could not connect. Check the keys and internet.');return}
  ON.code=code;save('ccd-online',ON);
  if(ch){try{sb.removeChannel(ch)}catch(e){}}
  ch=sb.channel('catan-'+code,{config:{broadcast:{self:false},presence:{key:devId}}});
  ch.on('broadcast',{event:'s'},({payload})=>{if(payload)apply(payload.data,payload.from)});
+ ch.on('broadcast',{event:'req'},({payload})=>{if(payload&&isHost())seatRequest(payload)});
+ ch.on('broadcast',{event:'deny'},({payload})=>{if(payload&&payload.dev===devId){$('waitModal').hidden=true;toast(payload.why||'The admin said no');askWho()}});
  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();peers=Object.values(st).map(a=>a[0]).filter(Boolean);renderOnline()});
  ch.subscribe(async status=>{if(status==='SUBSCRIBED'){setNet('ok','Online · '+code);track();if(create)sync()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){if(room)setNet('wait','Reconnecting…')}});
  applying=true;renderSetup();render();applying=false;renderOnline();
- if(create||(!meOk()&&S.me!==-2))askWho()
+ if(create||(!meOk()&&!isHost()))askWho()
 }
-function track(){try{if(ch)ch.track({me:meOk()?S.me:-1,host:isHost(),dev:devId})}catch(e){}}
+function track(){try{if(ch)ch.track({host:isHost(),dev:devId})}catch(e){}}
 async function refetch(){if(!room||!sb)return;try{const{data}=await sb.from('catan_games').select('state').eq('code',room.code).maybeSingle();if(data)apply(data.state,'db')}catch(e){}}
 function leave(){if(ch){try{sb.removeChannel(ch)}catch(e){}}ch=null;room=null;peers=[];ON.code='';save('ccd-online',ON);setNet('off','Not connected');renderSetup();renderClock();renderOnline()}
-function askWho(){$('whoList').innerHTML=S.names.slice(0,S.n).map((n,i)=>`<button data-me="${i}"><span class="dot" style="background:${S.colors[i]}"></span>${esc(n)}</button>`).join('')+(isHost()?`<button data-me="-2"><span class="dot" style="background:#ffd23f"></span>Banker / admin only (not playing)</button>`:'')+`<button data-me="-1"><span class="dot" style="background:transparent"></span>Just watching</button>`;$('whoModal').hidden=false}
-$('whoList').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b)return;S.me=+b.dataset.me;save('ccd-set',S);$('whoModal').hidden=true;track();renderClock();renderOnline();renderScore();if(room)setNet(netState,$('onState').textContent);toast(meOk()?'This phone is '+S.names[S.me]:S.me===-2?'This phone is the banker / admin':'Watching only')});
+function askWho(){const host=isHost();const seats=room?room.seats:EMPTY6();
+ $('whoT').textContent=host?'You are the admin. Which player are you?':'Which player are you?';
+ $('whoSub').textContent=host?'Pick your own name. If you are not playing, choose "Only banker".':'The admin will get a message and must allow it. Nobody can take a name that another phone already has.';
+ $('whoList').innerHTML=S.names.slice(0,S.n).map((n,i)=>{const d=seats[i],mine=d===devId,taken=d&&!mine;return `<button data-me="${i}"${taken&&!host?' disabled':''}><span class="dot" style="background:${S.colors[i]}"></span>${esc(n)}${mine?' <small class="mute">(this phone)</small>':taken?' <small class="mute">(taken)</small>':''}</button>`}).join('')
+  +(host?`<button data-me="-2"><span class="dot" style="background:#ffd23f"></span>Only banker (not playing)</button>`:`<button data-me="-1"><span class="dot" style="background:transparent"></span>Just watching</button>`);$('whoModal').hidden=false}
+function setSeat(i,dev){room.seats=room.seats.map(d=>d===dev?null:d);if(i>=0)room.seats[i]=dev;track();sync();renderOnline();renderClock();renderScore();setNet(netState,$('onState').textContent)}
+let reqQ=[];
+function seatRequest(r){if(!(r.seat>=0&&r.seat<S.n))return;if(room.seats[r.seat]===r.dev)return;reqQ=reqQ.filter(q=>q.dev!==r.dev);reqQ.push(r);showReq()}
+function showReq(){const r=reqQ[0];if(!r){$('reqModal').hidden=true;return}const taken=room.seats[r.seat];
+ $('reqText').innerHTML=`A phone wants to play as <b style="color:inherit">${esc(S.names[r.seat])}</b>.${taken?' <br><span class="red2">Another phone already has this name. Allowing will move it to the new phone.</span>':''}<br>Only allow it if ${esc(S.names[r.seat])} is really using that phone.`;
+ $('reqDot').style.background=S.colors[r.seat];$('reqModal').hidden=false;beep(880,.12,'triangle');buzz([80,40,80])}
+$('whoList').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b||b.disabled)return;const i=+b.dataset.me;$('whoModal').hidden=true;
+ if(!room){return}
+ if(isHost()){setSeat(i,devId);toast(i>=0?'You are '+S.names[i]+' and the admin':'You are the banker and admin');return}
+ if(i<0){toast('Watching only');return}
+ try{ch.send({type:'broadcast',event:'req',payload:{dev:devId,seat:i}})}catch(err){}
+ $('waitName').textContent=S.names[i];$('waitModal').hidden=false;pendingSeat=i});
+let pendingSeat=-1;
+$('waitAgain').onclick=()=>{if(pendingSeat>=0){try{ch.send({type:'broadcast',event:'req',payload:{dev:devId,seat:pendingSeat}})}catch(err){}toast('Asked again')}};
+$('waitCancel').onclick=()=>{$('waitModal').hidden=true;pendingSeat=-1;askWho()};
+$('reqAllow').onclick=()=>{const r=reqQ.shift();if(r){setSeat(r.seat,r.dev);toast(S.names[r.seat]+' joined')}showReq()};
+$('reqDeny').onclick=()=>{const r=reqQ.shift();if(r){try{ch.send({type:'broadcast',event:'deny',payload:{dev:r.dev}})}catch(err){}}showReq()};
 const invite=()=>location.href.split('#')[0]+'#join='+room.code+(BUILT?'':'&u='+encodeURIComponent(ON.url.trim())+'&k='+encodeURIComponent(ON.key.trim()));
 const SQL=`create table if not exists public.catan_games (
   code text primary key,
@@ -944,18 +990,22 @@ const GUIDE=`<details class="guide"${ON.url?'':' open'}><summary>How to set up S
 <p class="mute" style="font-size:14px">Your friends do not need to do this. They just open your invite link or scan the QR code.</p></details>`;
 async function renderOnline(){
  const b=$('onBody');
- if(!ON.url||!ON.key){b.innerHTML=`<p style="margin-top:0">Everyone sees the same dice, timer, board and scores on their own phone. Each player rolls on their own turn. The admin (a player or the banker) sets up the game and enters the points.</p>${GUIDE}
+ if(!ON.url||!ON.key){b.innerHTML=`<p style="margin-top:0">Everyone sees the same dice, timer, board and scores on their own phone. Each player rolls on their own turn. The person who creates the room is the admin: they set up the game, enter the points and allow each phone to join.</p>${GUIDE}
   <div class="ongrid"><label class="fld"><b>Project URL</b><input id="sUrl" placeholder="https://abcd.supabase.co" autocomplete="off"></label><label class="fld"><b>anon / publishable key</b><input id="sKey" placeholder="eyJ… or sb_publishable_…" autocomplete="off"></label></div>
   <div class="opt"><button class="btn y" data-a="saveKeys">Save</button></div>`;return}
- if(!room){b.innerHTML=`<div class="ongrid"><div><h3>Start a shared game</h3><p class="mute" style="margin-top:0">This phone becomes the <b>admin</b>. The admin sets up the game and enters everyone's points. The admin can also be a player, or just the banker. Set up names first, then create the room.</p><button class="btn y big" data-a="create">Create room</button></div>
+ if(!room){b.innerHTML=`<div class="ongrid"><div><h3>Start a shared game</h3><p class="mute" style="margin-top:0">This phone becomes the <b>admin</b>. You play as one of the players, or only as the banker in a bigger group. Type the names in Setup first, then create the room.</p><button class="btn y big" data-a="create">Create room</button></div>
   <div><h3>Join a friend's game</h3><label class="fld"><b>Room code</b><input id="jCode" maxlength="6" placeholder="ABCDE" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.1em"></label><button class="btn g" data-a="join">Join</button></div></div>
   ${BUILT?'':GUIDE+'<div class="opt" style="margin-top:8px"><button class="btn" data-a="keys">Change Supabase keys</button></div>'}`;return}
  const host=isHost();const fileWarn=location.protocol==='file:'?'<p class="hostnote">Invite links work only when the app is online (for example on Netlify). Friends can still type the room code and keys.</p>':'';
- const plist=peers.length?peers.map(p=>{const i=p.me;const nm=i>=0&&i<S.n?S.names[i]:i===-2?'Banker':'Watching';const c=i>=0&&i<S.n?S.colors[i]:'transparent';return `<div class="peer"><span class="dot" style="background:${c}"></span><b>${esc(nm)}</b>${p.host?' <span class="mute">(admin)</span>':''}${p.dev===devId?' <span class="mute">— this phone</span>':''}</div>`}).join(''):'<p class="mute">Waiting for phones…</p>';
+ const online=new Set(peers.map(p=>p.dev));const adminOn=online.has(room.host);
+ const plist=S.names.slice(0,S.n).map((n,i)=>{const d=room.seats[i];const st=!d?'<span class="mute">no phone yet</span>':d===devId?'<span class="mute">this phone</span>':online.has(d)?'<span class="ok2">connected</span>':'<span class="mute">offline</span>';
+  return `<div class="peer"><span class="dot" style="background:${S.colors[i]}"></span><b>${esc(n)}</b>${d===room.host?' <span class="mute">(admin)</span>':''} · ${st}${host&&d&&d!==devId?`<button class="mini" data-free="${i}">Remove</button>`:''}</div>`}).join('')
+  +(room.seats.includes(room.host)?'':`<div class="peer"><span class="dot" style="background:#ffd23f"></span><b>Banker</b> <span class="mute">(admin, not playing)</span> · ${adminOn?'<span class="ok2">connected</span>':'<span class="mute">offline</span>'}</div>`)
+  +`<p class="mute" style="font-size:14px;margin:8px 0 0">${peers.length} phone${peers.length===1?'':'s'} connected${peers.length>room.seats.filter(Boolean).length+(room.seats.includes(room.host)?0:1)?' (some are watching)':''}.</p>`;
  b.innerHTML=`${fileWarn}<div class="ongrid"><div><div class="mute">Room code</div><div class="code">${esc(room.code)}</div><div class="qr" id="qr"><span class="mute">QR code…</span></div><div class="link" id="lnk"></div><div class="opt" style="margin-top:8px"><button class="btn y" data-a="copy">Copy invite link</button></div></div>
-  <div><h3>This phone is</h3><div class="opt"><button class="btn" data-a="who">${meOk()?esc(S.names[S.me]):S.me===-2?'Banker / admin':'Choose player'}</button>${host?'<span class="mute">You are the admin</span>':''}</div>
-  <h3 style="margin-top:16px">Connected phones (${peers.length})</h3>${plist}
-  <div class="opt" style="margin-top:14px">${host?'':'<button class="btn" data-a="takeover">Become admin</button>'}<button class="btn p" data-a="leave">Leave room</button></div></div></div>`;
+  <div><h3>This phone is</h3><div class="opt"><button class="btn" data-a="who">${meOk()?esc(S.names[myIdx()]):host?'Banker (not playing)':'Choose player'}</button>${host?'<span class="mute">You are the admin</span>':''}</div>
+  <h3 style="margin-top:16px">Players and phones</h3>${plist}
+  <div class="opt" style="margin-top:14px">${host||adminOn?'':'<button class="btn" data-a="takeover">Become admin (admin phone is offline)</button>'}<button class="btn p" data-a="leave">Leave room</button></div></div></div>`;
  const link=invite();$('lnk').textContent=link;
  try{if(!window.qrcode)await loadScript(['vendor/qrcode.js','https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js']);const q=window.qrcode(0,'L');q.addData(link);q.make();if($('qr'))$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){if($('qr'))$('qr').innerHTML='<span class="mute">Use the link or code</span>'}
 }
@@ -967,10 +1017,11 @@ $('onBody').addEventListener('click',async e=>{const b=e.target.closest('button[
  else if(a==='create'){b.disabled=true;await joinRoom(newCode(),true);b.disabled=false}
  else if(a==='join'){await joinRoom($('jCode').value,false)}
  else if(a==='copy'){try{await navigator.clipboard.writeText(invite());toast('Invite link copied — send it on WhatsApp')}catch(err){toast('Press and hold the link to copy it')}}
- else if(a==='who')askWho();
+ else if(a==='who'){if(meOk()&&!isHost())return toast('Ask the admin to remove you first');askWho()}
  else if(a==='leave')leave();
- else if(a==='takeover'){if(Date.now()-takeT>3000){takeT=Date.now();b.textContent='Tap again to confirm';return}room.host=devId;track();renderSetup();renderOnline();sync();toast('This phone is now the admin')}
+ else if(a==='takeover'){if(new Set(peers.map(p=>p.dev)).has(room.host))return toast('The admin phone is online');if(Date.now()-takeT>3000){takeT=Date.now();b.textContent='Tap again to confirm';return}room.host=devId;track();renderSetup();renderOnline();sync();toast('This phone is now the admin')}
 });
+$('onBody').addEventListener('click',e=>{const b=e.target.closest('button[data-free]');if(!b||!isHost())return;const i=+b.dataset.free;room.seats[i]=null;track();sync();renderOnline();toast(S.names[i]+' is free now')});
 $('onBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jCode'){e.preventDefault();joinRoom(e.target.value,false)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refetch()});
 setInterval(()=>{if(room&&!document.hidden)refetch()},15000);
